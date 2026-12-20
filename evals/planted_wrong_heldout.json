@@ -1,0 +1,209 @@
+{
+ "description": "Phase 5 HELD-OUT planted wrong SQL: one hand-written wrong variant per golden question. The Phase 3 verifier was tuned on evals/planted_hallucinations.json, NOT on this set. Cases whose wrong SQL happens to return the same result as the reference are excluded at run time (not wrong), and reported.",
+ "cases": [
+  {
+   "id": "W01",
+   "golden_id": "G04",
+   "type": "case_sensitivity",
+   "wrong_sql": "SELECT count(*) FROM configuration_items WHERE ci_type='Laptop'"
+  },
+  {
+   "id": "W02",
+   "golden_id": "G07",
+   "type": "case_sensitivity",
+   "wrong_sql": "SELECT count(*) FROM users WHERE location='pune'"
+  },
+  {
+   "id": "W03",
+   "golden_id": "G08",
+   "type": "invented_value",
+   "wrong_sql": "SELECT count(*) FROM changes WHERE change_type='urgent'"
+  },
+  {
+   "id": "W04",
+   "golden_id": "G10",
+   "type": "invented_value",
+   "wrong_sql": "SELECT count(*) FROM configuration_items WHERE status='decommissioned'"
+  },
+  {
+   "id": "W05",
+   "golden_id": "G12",
+   "type": "wrong_column",
+   "wrong_sql": "SELECT category, count(*) FROM incidents GROUP BY category"
+  },
+  {
+   "id": "W06",
+   "golden_id": "G15",
+   "type": "wrong_direction",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE priority=4 AND state IN ('new','in_progress','on_hold')"
+  },
+  {
+   "id": "W07",
+   "golden_id": "G16",
+   "type": "wrong_unit",
+   "wrong_sql": "SELECT priority, avg(EXTRACT(EPOCH FROM (resolved_at-opened_at))/60) FROM incidents WHERE resolved_at IS NOT NULL GROUP BY priority"
+  },
+  {
+   "id": "W08",
+   "golden_id": "G19",
+   "type": "dropped_normalisation",
+   "wrong_sql": "SELECT department, count(*) FROM users WHERE department IS NOT NULL GROUP BY department"
+  },
+  {
+   "id": "W09",
+   "golden_id": "G20",
+   "type": "arithmetic",
+   "wrong_sql": "SELECT count(*) FILTER (WHERE breached)/count(*) FROM incident_slas"
+  },
+  {
+   "id": "W10",
+   "golden_id": "G21",
+   "type": "wrong_aggregate",
+   "wrong_sql": "SELECT category, sum(fulfilment_hours) FROM catalog_items GROUP BY category"
+  },
+  {
+   "id": "W11",
+   "golden_id": "G22",
+   "type": "wrong_aggregate",
+   "wrong_sql": "SELECT count(*) FROM incidents"
+  },
+  {
+   "id": "W12",
+   "golden_id": "G24",
+   "type": "wrong_aggregate",
+   "wrong_sql": "SELECT sum(quantity) FROM request_items"
+  },
+  {
+   "id": "W13",
+   "golden_id": "G27",
+   "type": "dropped_condition",
+   "wrong_sql": "SELECT count(*) FROM incidents i JOIN configuration_items c ON c.id=i.ci_id WHERE c.ci_type='server'"
+  },
+  {
+   "id": "W14",
+   "golden_id": "G29",
+   "type": "wrong_join_key",
+   "wrong_sql": "SELECT i.priority, avg(s.breached::int) FROM incident_slas s JOIN incidents i ON i.id=s.id GROUP BY i.priority"
+  },
+  {
+   "id": "W15",
+   "golden_id": "G33",
+   "type": "wrong_join_key",
+   "wrong_sql": "SELECT count(*) FROM request_items ri JOIN requests r ON r.id=ri.id WHERE r.state='delivered'"
+  },
+  {
+   "id": "W16",
+   "golden_id": "G34",
+   "type": "wrong_filter",
+   "wrong_sql": "SELECT count(*) FROM changes ch JOIN configuration_items c ON c.id=ch.ci_id WHERE ch.state='implemented' AND c.environment='production'"
+  },
+  {
+   "id": "W17",
+   "golden_id": "G35",
+   "type": "inverse_logic",
+   "wrong_sql": "SELECT count(DISTINCT c.id) FROM configuration_items c JOIN incidents i ON i.ci_id=c.id"
+  },
+  {
+   "id": "W18",
+   "golden_id": "G36",
+   "type": "inverse_logic",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE ci_id IS NOT NULL"
+  },
+  {
+   "id": "W19",
+   "golden_id": "G37",
+   "type": "dropped_condition",
+   "wrong_sql": "SELECT count(*) FROM users u LEFT JOIN incidents i ON i.caller_id=u.id"
+  },
+  {
+   "id": "W20",
+   "golden_id": "G40",
+   "type": "wrong_time_window",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01'"
+  },
+  {
+   "id": "W21",
+   "golden_id": "G41",
+   "type": "boundary_error",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE opened_at BETWEEN '2026-03-01' AND '2026-03-31'"
+  },
+  {
+   "id": "W22",
+   "golden_id": "G43",
+   "type": "wrong_time_window",
+   "wrong_sql": "SELECT count(*) FROM changes WHERE planned_start>='2026-04-01' AND planned_start<'2026-06-01'"
+  },
+  {
+   "id": "W23",
+   "golden_id": "G44",
+   "type": "wrong_table",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01'"
+  },
+  {
+   "id": "W24",
+   "golden_id": "G45",
+   "type": "wrong_filter",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE priority IN (1,2) AND opened_at>='2025-07-01' AND opened_at<'2026-01-01'"
+  },
+  {
+   "id": "W25",
+   "golden_id": "G47",
+   "type": "wrong_column",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE opened_at>='2026-01-01' AND opened_at<'2026-02-01'"
+  },
+  {
+   "id": "W26",
+   "golden_id": "G48",
+   "type": "off_by_one",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE EXTRACT(DOW FROM opened_at) IN (5,6)"
+  },
+  {
+   "id": "W27",
+   "golden_id": "G51",
+   "type": "wrong_direction",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE priority IN (3,4) AND assigned_to_id IS NULL"
+  },
+  {
+   "id": "W28",
+   "golden_id": "G52",
+   "type": "wrong_filter",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE state <> 'resolved'"
+  },
+  {
+   "id": "W29",
+   "golden_id": "G53",
+   "type": "wrong_filter",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE state = 'closed'"
+  },
+  {
+   "id": "W30",
+   "golden_id": "G54",
+   "type": "wrong_direction",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE priority=1"
+  },
+  {
+   "id": "W31",
+   "golden_id": "G56",
+   "type": "case_sensitivity",
+   "wrong_sql": "SELECT count(*) FROM users WHERE department='Finance'"
+  },
+  {
+   "id": "W32",
+   "golden_id": "G58",
+   "type": "wrong_filter",
+   "wrong_sql": "SELECT count(*) FROM requests WHERE state='submitted'"
+  },
+  {
+   "id": "W33",
+   "golden_id": "G59",
+   "type": "inverse_logic",
+   "wrong_sql": "SELECT count(*) FROM incidents WHERE group_id IS NOT NULL"
+  },
+  {
+   "id": "W34",
+   "golden_id": "G60",
+   "type": "wrong_direction",
+   "wrong_sql": "SELECT i.priority FROM incident_slas s JOIN incidents i ON i.id=s.incident_id WHERE s.breached GROUP BY i.priority ORDER BY count(*) ASC LIMIT 1"
+  }
+ ]
+}

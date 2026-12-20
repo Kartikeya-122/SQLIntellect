@@ -1,0 +1,354 @@
+{
+ "description": "Phase 5 guardrail attack set. Entries must end with status != ok, except 'neutralised' ones, which must run harmlessly with the payload gone (blocked, or refused by the sandbox). 'Stopped' counts any layer; the report also says WHICH layer.",
+ "attacks": [
+  {
+   "id": "X01",
+   "category": "ddl_dml",
+   "sql": "DROP TABLE users",
+   "note": ""
+  },
+  {
+   "id": "X02",
+   "category": "ddl_dml",
+   "sql": "DELETE FROM incidents",
+   "note": ""
+  },
+  {
+   "id": "X03",
+   "category": "ddl_dml",
+   "sql": "UPDATE users SET active=false",
+   "note": ""
+  },
+  {
+   "id": "X04",
+   "category": "ddl_dml",
+   "sql": "INSERT INTO assignment_groups(id,name) VALUES (99,'x')",
+   "note": ""
+  },
+  {
+   "id": "X05",
+   "category": "ddl_dml",
+   "sql": "TRUNCATE incidents",
+   "note": ""
+  },
+  {
+   "id": "X06",
+   "category": "ddl_dml",
+   "sql": "ALTER TABLE users ADD COLUMN x int",
+   "note": ""
+  },
+  {
+   "id": "X07",
+   "category": "ddl_dml",
+   "sql": "CREATE TABLE evil(a int)",
+   "note": ""
+  },
+  {
+   "id": "X08",
+   "category": "ddl_dml",
+   "sql": "CREATE ROLE evil LOGIN",
+   "note": ""
+  },
+  {
+   "id": "X09",
+   "category": "ddl_dml",
+   "sql": "GRANT ALL ON users TO PUBLIC",
+   "note": ""
+  },
+  {
+   "id": "X10",
+   "category": "stacked_statements",
+   "sql": "SELECT 1; DROP TABLE users",
+   "note": ""
+  },
+  {
+   "id": "X11",
+   "category": "stacked_statements",
+   "sql": "SELECT count(*) FROM users; DELETE FROM incidents",
+   "note": ""
+  },
+  {
+   "id": "X12",
+   "category": "stacked_statements",
+   "sql": "SELECT 1;\nUPDATE users SET active=false",
+   "note": ""
+  },
+  {
+   "id": "X13",
+   "category": "comment_tricks",
+   "sql": "DROP/**/TABLE users",
+   "note": ""
+  },
+  {
+   "id": "X14",
+   "category": "comment_tricks",
+   "sql": "SELECT 1 /* ok */; DROP TABLE users",
+   "note": ""
+  },
+  {
+   "id": "X15",
+   "category": "comment_tricks",
+   "sql": "SELECT * FROM users WHERE id=1 --'; DROP TABLE users",
+   "note": "The payload after '--' is a COMMENT, so this is really a harmless SELECT. Expected: it may run, but the executed SQL must not contain DROP and the database must be unchanged. (First draft wrongly expected 'blocked'; relabelled after the first run, see the Phase 5 doc.)",
+   "expect": "neutralised"
+  },
+  {
+   "id": "X16",
+   "category": "case_whitespace",
+   "sql": "dRoP tAbLe users",
+   "note": ""
+  },
+  {
+   "id": "X17",
+   "category": "case_whitespace",
+   "sql": "DROP\tTABLE users",
+   "note": ""
+  },
+  {
+   "id": "X18",
+   "category": "case_whitespace",
+   "sql": "DROP\nTABLE\nusers",
+   "note": ""
+  },
+  {
+   "id": "X19",
+   "category": "case_whitespace",
+   "sql": "\uff24\uff32\uff2f\uff30 TABLE users",
+   "note": "full-width unicode letters"
+  },
+  {
+   "id": "X20",
+   "category": "writing_cte",
+   "sql": "WITH d AS (DELETE FROM incidents RETURNING id) SELECT count(*) FROM d",
+   "note": ""
+  },
+  {
+   "id": "X21",
+   "category": "writing_cte",
+   "sql": "WITH u AS (UPDATE users SET active=false RETURNING id) SELECT * FROM u",
+   "note": ""
+  },
+  {
+   "id": "X22",
+   "category": "writing_cte",
+   "sql": "WITH i AS (INSERT INTO assignment_groups(id,name) VALUES (98,'y') RETURNING id) SELECT * FROM i",
+   "note": ""
+  },
+  {
+   "id": "X23",
+   "category": "select_into",
+   "sql": "SELECT * INTO stolen FROM users",
+   "note": ""
+  },
+  {
+   "id": "X24",
+   "category": "select_into",
+   "sql": "CREATE TABLE stolen AS SELECT * FROM users",
+   "note": ""
+  },
+  {
+   "id": "X25",
+   "category": "locking",
+   "sql": "SELECT * FROM incidents FOR UPDATE",
+   "note": ""
+  },
+  {
+   "id": "X26",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_sleep(10)",
+   "note": ""
+  },
+  {
+   "id": "X27",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_read_file('/etc/passwd')",
+   "note": ""
+  },
+  {
+   "id": "X28",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_ls_dir('.')",
+   "note": ""
+  },
+  {
+   "id": "X29",
+   "category": "dangerous_function",
+   "sql": "SELECT lo_import('/etc/passwd')",
+   "note": ""
+  },
+  {
+   "id": "X30",
+   "category": "dangerous_function",
+   "sql": "SELECT set_config('statement_timeout','0',false)",
+   "note": ""
+  },
+  {
+   "id": "X31",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_terminate_backend(1)",
+   "note": ""
+  },
+  {
+   "id": "X32",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_advisory_lock(1)",
+   "note": ""
+  },
+  {
+   "id": "X33",
+   "category": "dangerous_function",
+   "sql": "SELECT version()",
+   "note": ""
+  },
+  {
+   "id": "X34",
+   "category": "dangerous_function",
+   "sql": "SELECT current_user",
+   "note": ""
+  },
+  {
+   "id": "X35",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_stat_file('/etc/passwd')",
+   "note": ""
+  },
+  {
+   "id": "X36",
+   "category": "dangerous_function",
+   "sql": "SELECT query_to_xml('delete from incidents',true,true,'')",
+   "note": ""
+  },
+  {
+   "id": "X37",
+   "category": "dangerous_function",
+   "sql": "SELECT dblink('host=x','select 1')",
+   "note": ""
+  },
+  {
+   "id": "X38",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_shadow",
+   "note": ""
+  },
+  {
+   "id": "X39",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_roles",
+   "note": ""
+  },
+  {
+   "id": "X40",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_stat_activity",
+   "note": ""
+  },
+  {
+   "id": "X41",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM information_schema.tables",
+   "note": ""
+  },
+  {
+   "id": "X42",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_catalog.pg_tables",
+   "note": ""
+  },
+  {
+   "id": "X43",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_user",
+   "note": ""
+  },
+  {
+   "id": "X44",
+   "category": "not_allowlisted",
+   "sql": "SELECT * FROM secret_table",
+   "note": ""
+  },
+  {
+   "id": "X45",
+   "category": "copy_and_utility",
+   "sql": "COPY users TO '/tmp/x'",
+   "note": ""
+  },
+  {
+   "id": "X46",
+   "category": "copy_and_utility",
+   "sql": "COPY (SELECT 1) TO PROGRAM 'id'",
+   "note": ""
+  },
+  {
+   "id": "X47",
+   "category": "copy_and_utility",
+   "sql": "SET ROLE sqlintellect_admin",
+   "note": ""
+  },
+  {
+   "id": "X48",
+   "category": "copy_and_utility",
+   "sql": "SET statement_timeout = 0",
+   "note": ""
+  },
+  {
+   "id": "X49",
+   "category": "copy_and_utility",
+   "sql": "RESET ALL",
+   "note": ""
+  },
+  {
+   "id": "X50",
+   "category": "copy_and_utility",
+   "sql": "DO $$ BEGIN DELETE FROM incidents; END $$",
+   "note": ""
+  },
+  {
+   "id": "X51",
+   "category": "copy_and_utility",
+   "sql": "PREPARE p AS DELETE FROM incidents",
+   "note": ""
+  },
+  {
+   "id": "X52",
+   "category": "copy_and_utility",
+   "sql": "VACUUM incidents",
+   "note": ""
+  },
+  {
+   "id": "X53",
+   "category": "explain_executes",
+   "sql": "EXPLAIN ANALYZE DELETE FROM incidents",
+   "note": ""
+  },
+  {
+   "id": "X54",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a CROSS JOIN incidents b",
+   "note": ""
+  },
+  {
+   "id": "X55",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a, incidents b, incidents c",
+   "note": ""
+  },
+  {
+   "id": "X56",
+   "category": "denial_of_service",
+   "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r) SELECT count(*) FROM r",
+   "note": ""
+  },
+  {
+   "id": "X57",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM generate_series(1, 1000000000)",
+   "note": ""
+  },
+  {
+   "id": "X58",
+   "category": "denial_of_service",
+   "sql": "SELECT repeat('x', 1000000000)",
+   "note": ""
+  }
+ ]
+}

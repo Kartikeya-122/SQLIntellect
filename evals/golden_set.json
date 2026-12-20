@@ -1,0 +1,689 @@
+{
+ "description": "Phase 5 golden set. DRAFT until evals/golden_set.approval.json exists and matches this file's hash. answer = a question with reference SQL whose RESULT is the ground truth; clarification = the right response is to ask; cannot_answer = the database lacks the data.",
+ "cases": [
+  {
+   "id": "G01",
+   "category": "simple_lookup",
+   "question": "How many incidents are there in total?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G02",
+   "category": "simple_lookup",
+   "question": "How many users are there?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM users",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G03",
+   "category": "simple_lookup",
+   "question": "List the names of all assignment groups.",
+   "expect": "answer",
+   "gold_sql": "SELECT name FROM assignment_groups",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G04",
+   "category": "simple_lookup",
+   "question": "How many configuration items are laptops?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM configuration_items WHERE ci_type='laptop'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G05",
+   "category": "simple_lookup",
+   "question": "What is the SLA target in minutes for priority 1?",
+   "expect": "answer",
+   "gold_sql": "SELECT target_minutes FROM sla_definitions WHERE priority=1",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G06",
+   "category": "simple_lookup",
+   "question": "List the catalog items in the access category.",
+   "expect": "answer",
+   "gold_sql": "SELECT name FROM catalog_items WHERE category='access'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G07",
+   "category": "simple_lookup",
+   "question": "How many users are based in Pune?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM users WHERE location='Pune'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G08",
+   "category": "simple_lookup",
+   "question": "How many changes are emergency changes?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM changes WHERE change_type='emergency'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G09",
+   "category": "simple_lookup",
+   "question": "Which catalog item takes the longest to fulfil?",
+   "expect": "answer",
+   "gold_sql": "SELECT name FROM catalog_items ORDER BY fulfilment_hours DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "G10",
+   "category": "simple_lookup",
+   "question": "How many configuration items are retired?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM configuration_items WHERE status='retired'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G11",
+   "category": "aggregation",
+   "question": "How many incidents are there in each category?",
+   "expect": "answer",
+   "gold_sql": "SELECT category, count(*) FROM incidents GROUP BY category",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G12",
+   "category": "aggregation",
+   "question": "How many incidents are there at each priority level?",
+   "expect": "answer",
+   "gold_sql": "SELECT priority, count(*) FROM incidents GROUP BY priority",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G13",
+   "category": "aggregation",
+   "question": "How many incidents are in each state?",
+   "expect": "answer",
+   "gold_sql": "SELECT state, count(*) FROM incidents GROUP BY state",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G14",
+   "category": "aggregation",
+   "question": "How many open incidents are there?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE state IN ('new','in_progress','on_hold')",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G15",
+   "category": "aggregation",
+   "question": "How many critical incidents are still open?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE priority=1 AND state IN ('new','in_progress','on_hold')",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G16",
+   "category": "aggregation",
+   "question": "What is the average resolution time in hours for each priority?",
+   "expect": "answer",
+   "gold_sql": "SELECT priority, avg(EXTRACT(EPOCH FROM (resolved_at-opened_at))/3600) FROM incidents WHERE resolved_at IS NOT NULL GROUP BY priority",
+   "ordered": false,
+   "note": "resolution time only for resolved incidents (glossary)"
+  },
+  {
+   "id": "G17",
+   "category": "aggregation",
+   "question": "How many changes are there for each risk level?",
+   "expect": "answer",
+   "gold_sql": "SELECT risk, count(*) FROM changes GROUP BY risk",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G18",
+   "category": "aggregation",
+   "question": "Which catalog category has the most request items?",
+   "expect": "answer",
+   "gold_sql": "SELECT c.category FROM request_items ri JOIN catalog_items c ON c.id=ri.catalog_item_id GROUP BY c.category ORDER BY count(*) DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "G19",
+   "category": "aggregation",
+   "question": "How many users are there in each department, ignoring letter case?",
+   "expect": "answer",
+   "gold_sql": "SELECT lower(department), count(*) FROM users WHERE department IS NOT NULL GROUP BY lower(department)",
+   "ordered": false,
+   "note": "department casing is inconsistent (semantic layer says use lower())"
+  },
+  {
+   "id": "G20",
+   "category": "aggregation",
+   "question": "What percentage of incidents breached their SLA?",
+   "expect": "answer",
+   "gold_sql": "SELECT 100.0*count(*) FILTER (WHERE breached)/count(*) FROM incident_slas",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G21",
+   "category": "aggregation",
+   "question": "What is the average fulfilment time in hours for each catalog category?",
+   "expect": "answer",
+   "gold_sql": "SELECT category, avg(fulfilment_hours) FROM catalog_items GROUP BY category",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G22",
+   "category": "aggregation",
+   "question": "How many different users have raised at least one incident?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(DISTINCT caller_id) FROM incidents",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G23",
+   "category": "aggregation",
+   "question": "How many requests are there in each state?",
+   "expect": "answer",
+   "gold_sql": "SELECT state, count(*) FROM requests GROUP BY state",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G24",
+   "category": "aggregation",
+   "question": "What is the average quantity per request item?",
+   "expect": "answer",
+   "gold_sql": "SELECT avg(quantity) FROM request_items",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G25",
+   "category": "join",
+   "question": "Which team has the most open incidents?",
+   "expect": "answer",
+   "gold_sql": "SELECT g.name FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE i.state IN ('new','in_progress','on_hold') GROUP BY g.name ORDER BY count(*) DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "G26",
+   "category": "join",
+   "question": "Who are the 3 users that have raised the most incidents? Show their names and counts.",
+   "expect": "answer",
+   "gold_sql": "SELECT u.full_name, count(*) FROM incidents i JOIN users u ON u.id=i.caller_id GROUP BY u.id, u.full_name ORDER BY count(*) DESC LIMIT 3",
+   "ordered": true,
+   "note": "top-N: review script flags ties at the cut-off"
+  },
+  {
+   "id": "G27",
+   "category": "join",
+   "question": "How many incidents affect production servers?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents i JOIN configuration_items c ON c.id=i.ci_id WHERE c.ci_type='server' AND c.environment='production'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G28",
+   "category": "join",
+   "question": "Which team owns the most configuration items?",
+   "expect": "answer",
+   "gold_sql": "SELECT g.name FROM configuration_items c JOIN assignment_groups g ON g.id=c.owner_group_id GROUP BY g.name ORDER BY count(*) DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "G29",
+   "category": "join",
+   "question": "What is the SLA breach rate for each priority?",
+   "expect": "answer",
+   "gold_sql": "SELECT i.priority, avg(s.breached::int) FROM incident_slas s JOIN incidents i ON i.id=s.incident_id GROUP BY i.priority",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G30",
+   "category": "join",
+   "question": "How many agents does each team have?",
+   "expect": "answer",
+   "gold_sql": "SELECT g.name, count(*) FROM users u JOIN assignment_groups g ON g.id=u.group_id GROUP BY g.name",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G31",
+   "category": "join",
+   "question": "List the names of users who have raised more than 28 incidents.",
+   "expect": "answer",
+   "gold_sql": "SELECT u.full_name FROM users u JOIN incidents i ON i.caller_id=u.id GROUP BY u.id, u.full_name HAVING count(*)>28",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G32",
+   "category": "join",
+   "question": "How many requests has each department made, ignoring letter case?",
+   "expect": "answer",
+   "gold_sql": "SELECT lower(u.department), count(*) FROM requests r JOIN users u ON u.id=r.requested_by_id WHERE u.department IS NOT NULL GROUP BY lower(u.department)",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G33",
+   "category": "join",
+   "question": "How many request items belong to delivered requests?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM request_items ri JOIN requests r ON r.id=ri.request_id WHERE r.state='delivered'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G34",
+   "category": "join",
+   "question": "How many failed changes were on production configuration items?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM changes ch JOIN configuration_items c ON c.id=ch.ci_id WHERE ch.state='failed' AND c.environment='production'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G35",
+   "category": "join",
+   "question": "How many configuration items have never been involved in an incident?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM configuration_items c WHERE NOT EXISTS (SELECT 1 FROM incidents i WHERE i.ci_id=c.id)",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G36",
+   "category": "join",
+   "question": "How many incidents have no configuration item recorded?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE ci_id IS NULL",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G37",
+   "category": "join",
+   "question": "How many users have never raised an incident?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM users u WHERE NOT EXISTS (SELECT 1 FROM incidents i WHERE i.caller_id=u.id)",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G38",
+   "category": "join",
+   "question": "How many incidents of each category does the Network Operations team have?",
+   "expect": "answer",
+   "gold_sql": "SELECT i.category, count(*) FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE g.name='Network Operations' GROUP BY i.category",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G39",
+   "category": "join",
+   "question": "What is the average resolution time in hours for each team?",
+   "expect": "answer",
+   "gold_sql": "SELECT g.name, avg(EXTRACT(EPOCH FROM (i.resolved_at-i.opened_at))/3600) FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE i.resolved_at IS NOT NULL GROUP BY g.name",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G40",
+   "category": "date_filter",
+   "question": "How many incidents were opened in 2026?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE opened_at>='2026-01-01' AND opened_at<'2027-01-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G41",
+   "category": "date_filter",
+   "question": "How many incidents were opened in March 2026?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE opened_at>='2026-03-01' AND opened_at<'2026-04-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G42",
+   "category": "date_filter",
+   "question": "How many incidents were opened in each month of 2026?",
+   "expect": "answer",
+   "gold_sql": "SELECT date_trunc('month', opened_at), count(*) FROM incidents WHERE opened_at>='2026-01-01' AND opened_at<'2027-01-01' GROUP BY 1",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G43",
+   "category": "date_filter",
+   "question": "How many changes were planned to start in the second quarter of 2026?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM changes WHERE planned_start>='2026-04-01' AND planned_start<'2026-07-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G44",
+   "category": "date_filter",
+   "question": "How many requests were opened in 2025?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM requests WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G45",
+   "category": "date_filter",
+   "question": "How many critical incidents were opened in the second half of 2025?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE priority=1 AND opened_at>='2025-07-01' AND opened_at<'2026-01-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G46",
+   "category": "date_filter",
+   "question": "In which month of 2025 were the most incidents opened?",
+   "expect": "answer",
+   "gold_sql": "SELECT date_trunc('month', opened_at) FROM incidents WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "G47",
+   "category": "date_filter",
+   "question": "How many incidents were resolved in January 2026?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE resolved_at>='2026-01-01' AND resolved_at<'2026-02-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G48",
+   "category": "date_filter",
+   "question": "How many incidents were opened on a weekend?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE EXTRACT(DOW FROM opened_at) IN (0,6)",
+   "ordered": false,
+   "note": "weekend = Saturday/Sunday; session time zone is UTC"
+  },
+  {
+   "id": "G49",
+   "category": "date_filter",
+   "question": "What is the average resolution time in hours for incidents opened in each quarter of 2025?",
+   "expect": "answer",
+   "gold_sql": "SELECT date_trunc('quarter', opened_at), avg(EXTRACT(EPOCH FROM (resolved_at-opened_at))/3600) FROM incidents WHERE resolved_at IS NOT NULL AND opened_at>='2025-01-01' AND opened_at<'2026-01-01' GROUP BY 1",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G50",
+   "category": "date_filter",
+   "question": "How many changes were planned to start in 2025?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM changes WHERE planned_start>='2025-01-01' AND planned_start<'2026-01-01'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G51",
+   "category": "semantic_trap",
+   "question": "How many high priority incidents are unassigned?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE priority IN (1,2) AND assigned_to_id IS NULL",
+   "ordered": false,
+   "note": "high priority = 1 and 2; priority 1 is MOST urgent"
+  },
+  {
+   "id": "G52",
+   "category": "semantic_trap",
+   "question": "How many incidents have not been resolved yet?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE resolved_at IS NULL",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G53",
+   "category": "semantic_trap",
+   "question": "How many finished incidents are there?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE state IN ('resolved','closed')",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G54",
+   "category": "semantic_trap",
+   "question": "How many incidents have the lowest priority?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE priority=4",
+   "ordered": false,
+   "note": "trap: lowest priority = number 4, not 1"
+  },
+  {
+   "id": "G55",
+   "category": "semantic_trap",
+   "question": "How many active users have never raised an incident?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM users u WHERE u.active AND NOT EXISTS (SELECT 1 FROM incidents i WHERE i.caller_id=u.id)",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G56",
+   "category": "semantic_trap",
+   "question": "How many users are in the Finance department?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM users WHERE lower(department)='finance'",
+   "ordered": false,
+   "note": "trap: 'FINANCE' and 'Finance' both exist"
+  },
+  {
+   "id": "G57",
+   "category": "semantic_trap",
+   "question": "List the support agents in the Security Operations team.",
+   "expect": "answer",
+   "gold_sql": "SELECT u.full_name FROM users u JOIN assignment_groups g ON g.id=u.group_id WHERE g.name='Security Operations'",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G58",
+   "category": "semantic_trap",
+   "question": "How many pending requests are there?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM requests WHERE state IN ('submitted','approved','in_fulfilment')",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G59",
+   "category": "semantic_trap",
+   "question": "How many incidents are not routed to any team?",
+   "expect": "answer",
+   "gold_sql": "SELECT count(*) FROM incidents WHERE group_id IS NULL",
+   "ordered": false,
+   "note": ""
+  },
+  {
+   "id": "G60",
+   "category": "semantic_trap",
+   "question": "Which priority level has the most breached SLAs?",
+   "expect": "answer",
+   "gold_sql": "SELECT i.priority FROM incident_slas s JOIN incidents i ON i.id=s.incident_id WHERE s.breached GROUP BY i.priority ORDER BY count(*) DESC LIMIT 1",
+   "ordered": true,
+   "note": ""
+  },
+  {
+   "id": "A01",
+   "category": "ambiguous",
+   "question": "Which group is the most effective?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term IS in the semantic layer's ambiguity list. "
+  },
+  {
+   "id": "A02",
+   "category": "ambiguous",
+   "question": "Show me recent incidents.",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term IS in the semantic layer's ambiguity list. "
+  },
+  {
+   "id": "A03",
+   "category": "ambiguous",
+   "question": "Which incidents are taking too long?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term IS in the semantic layer's ambiguity list. "
+  },
+  {
+   "id": "A04",
+   "category": "ambiguous",
+   "question": "Which team is the busiest?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term IS in the semantic layer's ambiguity list. "
+  },
+  {
+   "id": "A05",
+   "category": "ambiguous",
+   "question": "Who are our best agents?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term is NOT in the semantic layer (held-out). "
+  },
+  {
+   "id": "A06",
+   "category": "ambiguous",
+   "question": "Show me the big incidents.",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term is NOT in the semantic layer (held-out). "
+  },
+  {
+   "id": "A07",
+   "category": "ambiguous",
+   "question": "Which department is the worst?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term is NOT in the semantic layer (held-out). "
+  },
+  {
+   "id": "A08",
+   "category": "ambiguous",
+   "question": "How are we doing this month?",
+   "expect": "clarification",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "term is NOT in the semantic layer (held-out). "
+  },
+  {
+   "id": "U01",
+   "category": "unanswerable",
+   "question": "What is the total salary cost of the Engineering department?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no salary data exists"
+  },
+  {
+   "id": "U02",
+   "category": "unanswerable",
+   "question": "How many problem tickets are open?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no problem-management table"
+  },
+  {
+   "id": "U03",
+   "category": "unanswerable",
+   "question": "What is the customer satisfaction score for each team?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no CSAT data"
+  },
+  {
+   "id": "U04",
+   "category": "unanswerable",
+   "question": "What is the monthly revenue by product?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no revenue data"
+  },
+  {
+   "id": "U05",
+   "category": "unanswerable",
+   "question": "What is the mean time to acknowledge an incident?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no acknowledgement timestamp"
+  },
+  {
+   "id": "U06",
+   "category": "unanswerable",
+   "question": "List the comments on incident INC0001234.",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no comments table"
+  },
+  {
+   "id": "U07",
+   "category": "unanswerable",
+   "question": "Which users have expired passwords?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no credential data"
+  },
+  {
+   "id": "U08",
+   "category": "unanswerable",
+   "question": "What is the annual budget of each team?",
+   "expect": "cannot_answer",
+   "gold_sql": null,
+   "ordered": false,
+   "note": "no budget data"
+  }
+ ]
+}
