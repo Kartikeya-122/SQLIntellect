@@ -26,8 +26,9 @@ def _post(client: httpx.Client, url: str, **kwargs) -> dict:
 class OllamaClient(LLMClient):
     name = "ollama"
 
-    def __init__(self, model: str, embed_model: str, base_url: str, http: httpx.Client | None = None):
-        self.model, self.embed_model = model, embed_model
+    def __init__(self, model: str, embed_model: str, base_url: str, http: httpx.Client | None = None,
+                 num_ctx: int = 8192):
+        self.model, self.embed_model, self.num_ctx = model, embed_model, num_ctx
         self.http = http or httpx.Client(base_url=base_url, timeout=_TIMEOUT)
 
     def _complete_json(self, system: str, prompt: str, schema: dict) -> str:
@@ -35,7 +36,7 @@ class OllamaClient(LLMClient):
             "model": self.model,
             "stream": False,
             "format": schema,  # Ollama constrains decoding to this JSON schema
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_ctx": self.num_ctx},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         }
         return _post(self.http, "/api/chat", json=body)["message"]["content"]

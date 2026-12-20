@@ -17,7 +17,7 @@ def make_client(settings: Settings | None = None) -> LLMClient:
     s = settings or get_settings()
     match s.llm_provider:
         case "ollama":
-            return OllamaClient(s.llm_model, s.embed_model, s.ollama_base_url)
+            return OllamaClient(s.llm_model, s.embed_model, s.ollama_base_url, num_ctx=s.llm_num_ctx)
         case "openai":
             return OpenAIClient(s.llm_model, _key(s.openai_api_key, "openai"))
         case "anthropic":

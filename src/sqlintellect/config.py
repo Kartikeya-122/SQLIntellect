@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "anthropic", "openai", "gemini"] = "ollama"
     llm_model: str = "qwen2.5:7b"
     embed_model: str = "nomic-embed-text"
+    # Ollama silently truncates prompts beyond its context window (often 2-4k tokens),
+    # which would drop the schema without any error. Set it explicitly.
+    llm_num_ctx: int = 8192
     ollama_base_url: str = "http://localhost:11434"
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
