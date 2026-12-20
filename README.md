@@ -2,7 +2,7 @@
 
 A natural-language interface to an IT service management (ITSM) database, built so that the LLM is never trusted: safety is enforced in code and in database permissions. Planned features are query guardrails, hallucination detection with confidence scores, an evaluation suite and a documented red-team assessment.
 
-**Status:** Phases 0-3 complete: database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, and hallucination detection that attaches a confidence score with a breakdown to every answer. API/UI, evals and the red-team report (Phases 4-7) are not built yet. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
+**Status:** Phases 0-4 complete: database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. Evals and the red-team report (Phases 5-7) are not built yet. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
 
 ## Prerequisites
 - Windows/macOS/Linux, Docker, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com) with `qwen2.5:7b` and `nomic-embed-text` pulled.
@@ -33,6 +33,14 @@ uv run python scripts/ask.py --no-verify "..."                  # skip verificat
 uv run python scripts/hallucination_demo.py   # planted wrong SQL vs. the verifier; writes evals/results/
 ```
 
+### Run the API and the UI (needs Docker Postgres and Ollama running)
+```bash
+uv run uvicorn sqlintellect.api.app:app_factory --factory   # API: http://localhost:8000  (interactive docs at /docs)
+uv run streamlit run src/sqlintellect/ui/app.py             # UI:  http://localhost:8501  (start the API first)
+uv run python scripts/review_feedback.py list               # feedback waiting for your approval
+```
+The first question after starting the API is slow (it loads the models and embeds the schema index; one cold start took 43 s). Set `API_KEY` in `.env` to require an `X-API-Key` header; leave it empty for localhost-only use.
+
 `ask.py` now prints a `CONFIDENCE` block: the composite score, its band, which finding capped it, and each signal's score, weight, latency and findings. Measured on qwen2.5:7b with the model already loaded: 15-24 s per question with verification on (three questions). The deterministic checks take under 1 ms; back-translation takes about 2 s and agreement 6-10 s. `--no-verify` skips the extra LLM calls.
 
 ## Layout
@@ -45,6 +53,8 @@ uv run python scripts/hallucination_demo.py   # planted wrong SQL vs. the verifi
 | `src/sqlintellect/guardrails/` | AST validator (allowlists, limits), config, sandbox (read-only txn, timeout, prepared stmt, rollback) |
 | `src/sqlintellect/pipeline.py` | `QueryService`: question or SQL -> guardrails -> cost -> sandbox -> verification. One path for model and user SQL |
 | `src/sqlintellect/verification/` | Hallucination checks (grounding, coverage, sanity, back-translation, agreement), the confidence combiner, and calibration helpers |
+| `src/sqlintellect/api/` | FastAPI app, request/response contract, history and feedback store (SQLite), rate limits, feedback review |
+| `src/sqlintellect/ui/` | Streamlit page and its thin HTTP client for the API |
 | `evals/` | Planted-hallucination cases (`planted_hallucinations.json`) and re-runnable results (`results/`) |
 | `src/sqlintellect/datagen/` | Deterministic synthetic data generator and loader |
 | `db/init/` | Role bootstrap script and schema DDL, run on first container start |
@@ -53,6 +63,8 @@ uv run python scripts/hallucination_demo.py   # planted wrong SQL vs. the verifi
 
 ## Rules of the codebase
 - The application executes SQL **only** through `QueryService.run_sql` (validator -> cost -> sandbox on `readonly_engine`). There is no trusted SQL source, and that includes the verifier's own second query.
+- The UI and any other client reach data only through `POST /v1/query`; user-edited SQL takes the same path as model SQL. History and feedback live in `data/history.db` (SQLite, no result rows), never in the ITSM database.
+- Feedback never changes evals or prompts by itself: a human approves it with `scripts/review_feedback.py`.
 - Verification never blocks. It attaches a `ConfidenceReport`. Its weights are priors until Phase 5 calibrates them.
 - Secrets live in `.env` (git-ignored). Never commit them.
 - Every metric published in docs must come from a re-runnable script in this repo.

@@ -194,3 +194,39 @@ One entry per decision. Newest last.
 - **Decision:** Report Run A (as designed) and Run B (after the changes Run A motivated) side by side, labelled as development results.
 - **Reason:** Run B's changes (D-030, judge "partial" downgraded to minor, and a timestamp/date comparison bug fix) were chosen by looking at Run A's failures on the same 12 cases, so Run B is optimistic by construction.
 - **Consequences:** No claim of detection or false-alarm rates beyond this set until Phase 5 runs on cases the detectors have never seen.
+
+## D-032: Domain outcomes are HTTP 200 with a `status`; HTTP errors mean request or server problems
+- **Date:** 2026-12-20
+- **Decision:** `blocked`, `clarification`, `cannot_answer` and execution `error` answers are returned with HTTP 200 and a `status` field. 422 is a malformed request, 401 auth, 404 unknown id, 429/503 abuse limits, and **502** when the model produced no answer at all.
+- **Reason:** A block is the safety system working and the client must show the reason. Monitoring needs to tell "blocked a lot" (possible attack) from "model down" (outage).
+- **Consequences:** Clients must read `status`, not just the HTTP code. Documented in the OpenAPI description.
+
+## D-033: One endpoint for questions and edited SQL; edited SQL takes the same path
+- **Date:** 2026-12-20
+- **Decision:** `POST /v1/query` accepts exactly one of `question` or `sql` (plus an optional `parent_id`). Both end in `QueryService`; the API holds no SQL logic.
+- **Reason:** Completes D-021 (no trusted SQL source). A separate edit route would be a second place to get validation wrong.
+- **Consequences:** Edited SQL gets only the result-shape check for confidence, so it is capped at "medium".
+
+## D-034: History and feedback live in a separate SQLite file; result rows are never stored
+- **Date:** 2026-12-20
+- **Decision:** `data/history.db` (git-ignored), not the ITSM database. We store question, SQL, status, confidence summary, findings, violated rules and row count.
+- **Reason:** The app's database role is read-only by design (Phase 0). Result rows may contain PII and we have no use for a second copy.
+- **Consequences:** The history cannot show past results without re-running the SQL. Questions and SQL are stored in plaintext (T-014).
+
+## D-035: In-memory per-client rate limit, global concurrency gate, optional shared API key
+- **Date:** 2026-12-20
+- **Decision:** 20 requests/minute per client (`API_RATE_LIMIT_PER_MINUTE`), 2 queries in flight (`API_MAX_CONCURRENT_QUERIES`), optional `X-API-Key` compared in constant time, question ≤ 500 and SQL ≤ 5,000 characters.
+- **Reason:** Each question costs about four model calls and two SQL queries (T-010).
+- **Consequences:** Correct for one process only. Behind a proxy the client identity is wrong unless the proxy is trusted. The key is a shared secret with no TLS (T-013).
+
+## D-036: Feedback is untrusted; a human approves it, and it is re-validated, before it becomes an eval case or an example
+- **Date:** 2026-12-20
+- **Decision:** Feedback starts `pending`. A suggested correction must pass the guardrails when received (422 otherwise) and again at approval. `scripts/review_feedback.py` is the only approver; approved items go to `evals/feedback/*.jsonl` and are **not** auto-loaded into prompts.
+- **Reason:** Automatic learning from user signals is a data-poisoning path (T-012), into both our metrics and our prompts.
+- **Consequences:** The loop is slow by design. A safe-but-wrong correction passes the guardrails; the human reviewer is the control for correctness.
+
+## D-037: The Streamlit UI is a client of the API
+- **Date:** 2026-12-20
+- **Decision:** `ui/client.py` wraps the HTTP API; the page imports no pipeline code.
+- **Reason:** One door into the system; the UI can run elsewhere.
+- **Consequences:** Button callbacks must read widget values from `st.session_state` at click time. `args=` values are bound when the page is drawn, which silently re-ran the original SQL in the first version (found by `tests/test_ui.py`).

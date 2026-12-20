@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Status after **Phase 3**: prompt engine, guardrails, cost check, sandboxed execution, the query pipeline and hallucination detection with composite confidence exist. API/UI and evals do not. Boxes marked *(planned)* are not built yet.
+Updated as the system grows. Status after **Phase 4**: prompt engine, guardrails, cost check, sandboxed execution, the query pipeline, hallucination detection with composite confidence, an HTTP API with history and feedback, and a Streamlit UI exist. Evals and the red-team work do not. Boxes marked *(planned)* are not built yet.
 
 ## Components today
 
@@ -37,7 +37,7 @@ flowchart TD
   LLM --> D[SQL draft / clarification / decline - UNTRUSTED]
 ```
 
-## Request flow *(built through Phase 3; API is planned)*
+## Request flow *(built through Phase 3; Phase 4 wraps it, see below)*
 
 ```mermaid
 flowchart TD
@@ -104,6 +104,34 @@ flowchart TD
 | agreement | 1 LLM call + 1 query | most wrong answers, if the second attempt is right | errors both attempts share (same model, same prompt) |
 
 Latency and detection numbers are in [phase-03](learning/phase-03-hallucination-detection.md).
+
+## API, UI and feedback (built in Phase 4)
+
+```mermaid
+flowchart LR
+  U[Browser] --> ST[Streamlit UI<br/>ui/app.py]
+  ST -- "HTTP via ui/client.py" --> API
+  C[Any other client] --> API
+  subgraph API[FastAPI - api/app.py]
+    AU[API key] --> RL[rate limit] --> BG[busy gate] --> EP["POST /v1/query<br/>question OR sql"]
+  end
+  EP -- "ask(question) / run_sql(sql)" --> QS[QueryService<br/>guardrails, sandbox, verification]
+  QS --> PG[(ITSM Postgres<br/>SELECT-only role)]
+  EP --> HS[(history.db - SQLite<br/>no result rows)]
+  API -- "POST /v1/history/id/feedback<br/>correction must pass guardrails" --> HS
+  HS --> RV[scripts/review_feedback.py<br/>human approves, SQL re-validated]
+  RV --> EV[evals/feedback/*.jsonl<br/>NOT auto-loaded into prompts]
+```
+
+The UI and any script reach the data only through `POST /v1/query`. History and feedback are stored apart from the business data, so the app's database role stays read-only.
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /v1/query` | Ask in English, or run edited SQL (`sql`, optional `parent_id`); returns status, SQL, guardrail results, rows, confidence |
+| `GET /v1/schema` | Tables, columns, descriptions, foreign keys (no sample values) |
+| `GET /v1/history`, `GET /v1/history/{id}` | Past answers, newest first (no rows) |
+| `POST /v1/history/{id}/feedback` | Correct / incorrect, optional corrected SQL; starts `pending` |
+| `GET /health` | Liveness (no auth) |
 
 ## Data model
 See the ER diagram in [phase-00, Step 5](learning/phase-00-setup-and-database.md#step-5-designing-the-itsm-schema).
