@@ -4,7 +4,7 @@ import time
 
 from pydantic import BaseModel
 
-from sqlguard.llm import make_client
+from sqlintellect.llm import make_client
 
 
 class Reply(BaseModel):

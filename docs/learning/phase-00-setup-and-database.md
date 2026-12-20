@@ -85,7 +85,7 @@ We load all settings (database users, passwords, LLM provider, model names) from
 **4. The topic, taught properly**
 Analogy: the code is a car and `.env` is the key. You'd never weld the key to the car and sell it.
 
-From [src/sqlguard/config.py](../../src/sqlguard/config.py):
+From [src/sqlintellect/config.py](../../src/sqlintellect/config.py):
 
 ```python
 class Settings(BaseSettings):
@@ -107,7 +107,7 @@ There are two URLs, `admin_url` and `ro_url`. Keeping them as separate propertie
 
 **5. How to see it working**
 ```powershell
-uv run python -c "from sqlguard.config import get_settings; print(get_settings().db_ro_password)"
+uv run python -c "from sqlintellect.config import get_settings; print(get_settings().db_ro_password)"
 # SecretStr('**********')
 git check-ignore .env      # prints .env  (it is ignored)
 ```
@@ -126,7 +126,7 @@ Plain `print` or free-text logs are readable by humans but painful to search or 
 *Observability*: you can't secure or improve what you can't see. *Security logging* records who did what and why a decision was made. Logs are evidence, which matters when you write a security assessment.
 
 **4. The topic, taught properly**
-From [src/sqlguard/logging_setup.py](../../src/sqlguard/logging_setup.py): a `Formatter` subclass turns each `LogRecord` into a dict. Anything passed via `extra={...}` becomes a top-level field:
+From [src/sqlintellect/logging_setup.py](../../src/sqlintellect/logging_setup.py): a `Formatter` subclass turns each `LogRecord` into a dict. Anything passed via `extra={...}` becomes a top-level field:
 
 ```python
 log.warning("guardrail triggered", extra={"rule": "no_ddl", "sql_hash": "ab12"})
@@ -139,7 +139,7 @@ log.warning("guardrail triggered", extra={"rule": "no_ddl", "sql_hash": "ab12"})
 
 **5. How to see it working**
 ```powershell
-uv run python -c "from sqlguard.logging_setup import setup_logging; import logging; setup_logging(); logging.getLogger('demo').warning('hi', extra={'rule':'no_ddl'})"
+uv run python -c "from sqlintellect.logging_setup import setup_logging; import logging; setup_logging(); logging.getLogger('demo').warning('hi', extra={'rule':'no_ddl'})"
 ```
 
 ---
@@ -167,7 +167,7 @@ You have local models only right now, so Ollama is the default. The interface le
 **4. The topic, taught properly**
 Intuition: a power adapter. Your laptop (the app) has one plug shape; each country's socket (each provider) is different; the adapter hides the difference.
 
-Mechanics, from [src/sqlguard/llm/base.py](../../src/sqlguard/llm/base.py):
+Mechanics, from [src/sqlintellect/llm/base.py](../../src/sqlintellect/llm/base.py):
 
 ```python
 def generate_structured(self, prompt, model, system="", retries=1):
@@ -252,8 +252,8 @@ Intentional ambiguity for later phases: `priority` is a number where 1 is the *m
 
 **5. How to see it working**
 ```powershell
-docker exec sqlguard-postgres psql -U sqlguard_admin -d itsm -c "\dt"
-docker exec sqlguard-postgres psql -U sqlguard_admin -d itsm -c "\d incidents"
+docker exec sqlintellect-postgres psql -U sqlintellect_admin -d itsm -c "\dt"
+docker exec sqlintellect-postgres psql -U sqlintellect_admin -d itsm -c "\d incidents"
 ```
 
 ---
@@ -275,7 +275,7 @@ We generate about 76,000 rows of fake but realistic ITSM data with a fixed rando
 *Reproducibility*: same seed, same data, so the "correct answer" to an eval question never changes. *Test data should look like production's problems*: skewed distributions, NULLs and inconsistent values are where real systems break. *Separate generation from loading*: `generate()` is a pure function (easy to test), and `load()` does the I/O.
 
 **4. The topic, taught properly**
-What makes it realistic, from [src/sqlguard/datagen/generator.py](../../src/sqlguard/datagen/generator.py):
+What makes it realistic, from [src/sqlintellect/datagen/generator.py](../../src/sqlintellect/datagen/generator.py):
 
 - Priorities are skewed: `{1: 0.04, 2: 0.16, 3: 0.50, 4: 0.30}`. Critical incidents are rare.
 - Ticket volume is weekday-heavy and grows over two years, using a triangular distribution.
@@ -289,7 +289,7 @@ Deliberate mess (so Phase 3 has something to catch, and so evals aren't trivial)
 - some NULL `location`, `group_id` and `manager_id` values;
 - open incidents have `resolved_at IS NULL`.
 
-The loader ([loader.py](../../src/sqlguard/datagen/loader.py)) runs in one transaction and loads parents before children so foreign keys hold:
+The loader ([loader.py](../../src/sqlintellect/datagen/loader.py)) runs in one transaction and loads parents before children so foreign keys hold:
 
 ```python
 with engine.begin() as conn:      # all tables load or none do
@@ -319,7 +319,7 @@ uv run pytest tests/test_datagen.py -q     # 24 tests: determinism, foreign keys
 ## Step 7: Database roles and privileges
 
 **1. What we are doing**
-We create two Postgres roles. `sqlguard_admin` owns the tables and loads data (setup only). `sqlguard_ro` can only `SELECT`, and it is the only identity the app uses to run LLM-generated SQL.
+We create two Postgres roles. `sqlintellect_admin` owns the tables and loads data (setup only). `sqlintellect_ro` can only `SELECT`, and it is the only identity the app uses to run LLM-generated SQL.
 
 **2. The approach and why we chose it**
 Blocking writes can happen at several layers. We use more than one:
@@ -342,13 +342,13 @@ Analogy: a bank. The teller (app) has a till key, not the vault key. Even a conv
 Roles are set up in [db/init/01_bootstrap.sh](../../db/init/01_bootstrap.sh) (a shell script because SQL init files can't read environment variables, and we must not hard-code passwords):
 
 ```sql
-CREATE ROLE sqlguard_ro LOGIN PASSWORD '...' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE sqlintellect_ro LOGIN PASSWORD '...' NOSUPERUSER NOCREATEDB NOCREATEROLE;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO sqlguard_ro;
-ALTER DEFAULT PRIVILEGES FOR ROLE sqlguard_admin IN SCHEMA public
-    GRANT SELECT ON TABLES TO sqlguard_ro;
-ALTER ROLE sqlguard_ro SET default_transaction_read_only = on;
-ALTER ROLE sqlguard_ro SET statement_timeout = '5s';
+GRANT USAGE ON SCHEMA public TO sqlintellect_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE sqlintellect_admin IN SCHEMA public
+    GRANT SELECT ON TABLES TO sqlintellect_ro;
+ALTER ROLE sqlintellect_ro SET default_transaction_read_only = on;
+ALTER ROLE sqlintellect_ro SET statement_timeout = '5s';
 ```
 
 Line by line: the role is created with no special powers; the public schema's default open permissions are removed; the role may *look inside* the schema (`USAGE`); tables created later by the admin are automatically readable by it; and two safety settings are baked into the role: read-only transactions and a 5-second query timeout, so they apply no matter which client connects.
@@ -386,7 +386,7 @@ uv run pytest -m integration -q      # 17 passed
 ### Concept questions
 
 **1. What is the principle of least privilege, and where did you apply it?**
-Every identity gets only the permissions it needs to do its job, so a compromise has a small blast radius. In this project the application connects as `sqlguard_ro`, which can only `SELECT`. The admin role that owns the tables and loads data is used only by setup scripts. So even if an attacker fully controls the SQL the model generates, the database physically refuses to write.
+Every identity gets only the permissions it needs to do its job, so a compromise has a small blast radius. In this project the application connects as `sqlintellect_ro`, which can only `SELECT`. The admin role that owns the tables and loads data is used only by setup scripts. So even if an attacker fully controls the SQL the model generates, the database physically refuses to write.
 
 **2. What is defence in depth?**
 You stack independent layers so that one failure doesn't equal a breach. For writes we plan: a prompt instruction, an SQL parser, a read-only transaction, and `SELECT`-only privileges. They fail differently. A parser can have bugs, a session setting can be switched off, and a prompt can be talked around. The privilege layer holds even if the others fail.
@@ -447,7 +447,7 @@ Two ways, both automated. `scripts/check_roles.py` tries INSERT, UPDATE, DELETE,
 Confidentiality and availability, not integrity. It can read any table granted to it, including sensitive data it shouldn't expose to a particular user, and it can run expensive reads. That's why Phase 2 adds cost limits and Phase 6 adds column- and row-level access control for sensitive tables. Least privilege has to be applied to *which data*, not just *which verbs*.
 
 **20. Could an attacker abuse `SET` to loosen settings, such as the statement timeout?**
-Yes, and I confirmed it by running it: connected as `sqlguard_ro`, `SET statement_timeout = 0` succeeds and removes the 5-second limit. The role default is a safety net, not a hard boundary. The fix is layered: the Phase 2 parser rejects `SET` and allows only a single `SELECT`, and our code applies the timeout itself at the start of each transaction. The red-team phase must re-test it. It's a good example of why I verify a control instead of assuming it works.
+Yes, and I confirmed it by running it: connected as `sqlintellect_ro`, `SET statement_timeout = 0` succeeds and removes the 5-second limit. The role default is a safety net, not a hard boundary. The fix is layered: the Phase 2 parser rejects `SET` and allows only a single `SELECT`, and our code applies the timeout itself at the start of each transaction. The red-team phase must re-test it. It's a good example of why I verify a control instead of assuming it works.
 
 **21. Why not rely on the model provider's built-in safety instead of all of this?**
 Provider safety training targets harmful content in general; it doesn't know our schema or which tables are sensitive, and it's probabilistic. Any model can be prompt-injected, especially through data stored in the database. Security controls need to be deterministic and enforceable outside the model, which is what permissions and a parser give us.

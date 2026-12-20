@@ -1,8 +1,8 @@
 """LLM provider interface and factory."""
 
-from sqlguard.config import Settings, get_settings
-from sqlguard.llm.base import LLMClient, LLMError
-from sqlguard.llm.providers import AnthropicClient, GeminiClient, OllamaClient, OpenAIClient
+from sqlintellect.config import Settings, get_settings
+from sqlintellect.llm.base import LLMClient, LLMError
+from sqlintellect.llm.providers import AnthropicClient, GeminiClient, OllamaClient, OpenAIClient
 
 __all__ = ["LLMClient", "LLMError", "make_client"]
 

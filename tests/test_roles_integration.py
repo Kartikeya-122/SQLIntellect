@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from sqlguard.config import get_settings
-from sqlguard.db import readonly_engine
+from sqlintellect.config import get_settings
+from sqlintellect.db import readonly_engine
 
 pytestmark = pytest.mark.integration
 

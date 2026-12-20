@@ -2,7 +2,7 @@
 
 from sqlalchemy import Engine, create_engine
 
-from sqlguard.config import Settings, get_settings
+from sqlintellect.config import Settings, get_settings
 
 
 def admin_engine(settings: Settings | None = None) -> Engine:

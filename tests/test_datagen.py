@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-from sqlguard.datagen import generate
-from sqlguard.datagen.generator import NOW
+from sqlintellect.datagen import generate
+from sqlintellect.datagen.generator import NOW
 
 SMALL = dict(n_users=200, n_cis=300, n_incidents=2000, n_requests=600, n_changes=200)
 

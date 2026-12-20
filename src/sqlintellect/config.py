@@ -19,9 +19,9 @@ class Settings(BaseSettings):
     postgres_db: str = "itsm"
     postgres_host: str = "localhost"
     postgres_port: int = 5433
-    db_admin_user: str = "sqlguard_admin"
+    db_admin_user: str = "sqlintellect_admin"
     db_admin_password: SecretStr
-    db_ro_user: str = "sqlguard_ro"
+    db_ro_user: str = "sqlintellect_ro"
     db_ro_password: SecretStr
 
     # --- LLM ---

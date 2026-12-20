@@ -2,11 +2,11 @@
 
 import logging
 
-from sqlguard.config import get_settings
-from sqlguard.datagen import generate
-from sqlguard.datagen.loader import load
-from sqlguard.db import admin_engine
-from sqlguard.logging_setup import setup_logging
+from sqlintellect.config import get_settings
+from sqlintellect.datagen import generate
+from sqlintellect.datagen.loader import load
+from sqlintellect.db import admin_engine
+from sqlintellect.logging_setup import setup_logging
 
 if __name__ == "__main__":
     setup_logging(get_settings().log_level)

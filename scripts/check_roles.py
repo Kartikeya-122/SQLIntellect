@@ -9,7 +9,7 @@ import sys
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from sqlguard.db import readonly_engine
+from sqlintellect.db import readonly_engine
 
 ATTEMPTS = [
     ("SELECT (should work)", "SELECT count(*) FROM incidents", True),

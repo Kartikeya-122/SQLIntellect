@@ -1,4 +1,4 @@
-# sqlguard
+# SQLIntellect
 
 A natural-language interface to an IT service management (ITSM) database, built so that the LLM is never trusted: safety is enforced in code and in database permissions. Planned features are query guardrails, hallucination detection with confidence scores, an evaluation suite and a documented red-team assessment.
 
@@ -28,10 +28,10 @@ uv run python scripts/llm_smoke.py     # needs Ollama running; first call is slo
 ## Layout
 | Path | Purpose |
 |---|---|
-| `src/sqlguard/config.py` | Typed settings from `.env`; secrets are `SecretStr` |
-| `src/sqlguard/llm/` | Provider-neutral `LLMClient` (Ollama default; OpenAI/Anthropic/Gemini are mock-tested only) |
-| `src/sqlguard/db/` | `admin_engine` (setup only) and `readonly_engine` (the only one the app may use) |
-| `src/sqlguard/datagen/` | Deterministic synthetic data generator and loader |
+| `src/sqlintellect/config.py` | Typed settings from `.env`; secrets are `SecretStr` |
+| `src/sqlintellect/llm/` | Provider-neutral `LLMClient` (Ollama default; OpenAI/Anthropic/Gemini are mock-tested only) |
+| `src/sqlintellect/db/` | `admin_engine` (setup only) and `readonly_engine` (the only one the app may use) |
+| `src/sqlintellect/datagen/` | Deterministic synthetic data generator and loader |
 | `db/init/` | Role bootstrap script and schema DDL, run on first container start |
 | `docs/learning/` | One teaching doc per phase, with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `THREAT_MODEL.md` | Running records |

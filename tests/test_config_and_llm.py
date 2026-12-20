@@ -4,9 +4,9 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from sqlguard.config import Settings
-from sqlguard.llm import LLMError, make_client
-from sqlguard.llm.providers import AnthropicClient, OllamaClient, OpenAIClient
+from sqlintellect.config import Settings
+from sqlintellect.llm import LLMError, make_client
+from sqlintellect.llm.providers import AnthropicClient, OllamaClient, OpenAIClient
 
 
 class Answer(BaseModel):

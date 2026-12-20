@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import httpx
 
-from sqlguard.llm.base import LLMClient, LLMError
+from sqlintellect.llm.base import LLMClient, LLMError
 
 _TIMEOUT = httpx.Timeout(300.0, connect=10.0)  # local 7B models can be slow
 

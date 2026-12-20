@@ -25,7 +25,7 @@ One entry per decision. Newest last.
 
 ## D-004: Two database roles; the app only ever uses the SELECT-only role
 - **Date:** 2026-12-20
-- **Decision:** `sqlguard_admin` (owner, setup only) and `sqlguard_ro` (`SELECT` only, read-only default, 5 s timeout).
+- **Decision:** `sqlintellect_admin` (owner, setup only) and `sqlintellect_ro` (`SELECT` only, read-only default, 5 s timeout).
 - **Alternatives:** One role for everything; a role with read-only transaction default but broader grants.
 - **Reason:** Least privilege and defence in depth. The LLM is never trusted.
 - **Consequences:** Tested that privileges alone block writes even with the read-only flag switched off. **Found:** the role can override its own `statement_timeout` with `SET`, so Phase 2 must enforce timeouts in code and reject `SET` (see THREAT_MODEL.md).

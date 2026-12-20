@@ -1,6 +1,6 @@
 import pytest
 
-from sqlguard.config import Settings
+from sqlintellect.config import Settings
 
 
 @pytest.fixture

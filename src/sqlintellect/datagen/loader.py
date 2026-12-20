@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy import Engine, text
 
-from sqlguard.datagen.generator import Rows
+from sqlintellect.datagen.generator import Rows
 
 # Parents before children, so foreign keys are satisfied as we insert.
 LOAD_ORDER = [

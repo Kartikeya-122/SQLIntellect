@@ -8,14 +8,14 @@ Updated as the system grows. Status after **Phase 0**: only the foundations belo
 flowchart LR
   subgraph Host
     OL[Ollama<br/>qwen2.5:7b, nomic-embed-text]
-    PY[Python package sqlguard<br/>config, logging, llm, db, datagen]
+    PY[Python package sqlintellect<br/>config, logging, llm, db, datagen]
   end
   subgraph Docker
     PG[(PostgreSQL 16<br/>db: itsm)]
   end
   PY -- "HTTP /api/chat, /api/embed" --> OL
-  PY -- "sqlguard_admin: seed only" --> PG
-  PY -- "sqlguard_ro: SELECT only" --> PG
+  PY -- "sqlintellect_admin: seed only" --> PG
+  PY -- "sqlintellect_ro: SELECT only" --> PG
 ```
 
 ## Target request flow *(planned, Phases 1-4)*
