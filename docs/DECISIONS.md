@@ -98,3 +98,45 @@ One entry per decision. Newest last.
 - **Date:** 2026-12-20
 - **Decision:** Python package `sqlintellect`, DB roles `sqlintellect_admin`/`sqlintellect_ro`, container `sqlintellect-postgres`. The database volume was recreated and re-seeded.
 - **Reason:** The GitHub repository is named SQLIntellect.
+
+## D-016: sqlglot (Postgres dialect) as the SQL parser
+- **Date:** 2026-12-20
+- **Decision:** Parse with sqlglot; all guardrail rules inspect the AST.
+- **Alternatives:** Regex; sqlparse (tokenizer only); libpg_query/pglast (Postgres' own parser).
+- **Reason:** Typed AST, SQL regeneration for LIMIT rewriting, pure-Python install.
+- **Consequences:** It is lenient and renames functions, so rules use its vocabulary and the database layers back it up. libpg_query would be the production upgrade (T-009).
+
+## D-017: Allowlists for statement types, tables and functions; blocklist kept for clear reasons
+- **Date:** 2026-12-20
+- **Decision:** SELECT/UNION/INTERSECT/EXCEPT roots only; tables from introspection in `public`; 92 allowlisted functions; named dangerous functions blocked separately.
+- **Reason:** Fail closed on the unknown. The blocklist gives specific log reasons and survives the allowlist being disabled.
+- **Consequences:** Some legitimate functions (e.g. `md5`) are blocked until added.
+
+## D-018: Execute SQL regenerated from the validated AST, comments stripped
+- **Date:** 2026-12-20
+- **Decision:** `sql_out = tree.sql(dialect="postgres", comments=False)` with the enforced LIMIT; this is what runs.
+- **Reason:** Removes time-of-check/time-of-use gaps and comment tricks.
+- **Consequences:** sqlglot rewrites syntax (e.g. `::numeric` → `CAST(... AS DECIMAL)`); a test proves equal results for every verified example.
+
+## D-019: EXPLAIN cost threshold 50,000, calibrated on real queries
+- **Date:** 2026-12-20
+- **Decision:** Block when the planner's total cost > 50,000.
+- **Reason:** `scripts/calibrate_cost.py`: verified queries cost 10-1,501; dangerous ones 1.8M-28.7M.
+- **Consequences:** Cost is an estimate (a 28.7M-cost query ran in 330 ms), so the timeout stays. Recalibrate after big data changes.
+
+## D-020: Sandbox executes via prepared statements, per-transaction timeout from code, always rollback
+- **Date:** 2026-12-20
+- **Decision:** Raw psycopg cursor: `SET TRANSACTION READ ONLY`, `set_config('statement_timeout', ..., true)`, `execute(sql, prepare=True)`, `fetchmany(max+1)`, `rollback()`.
+- **Reason:** Testing showed psycopg's default path executed stacked statements; prepared statements make Postgres refuse them. The role-level timeout can be overridden (T-001).
+- **Consequences:** Fixes T-001. Stacked-statement defence now exists below the parser.
+
+## D-021: One execution path (`QueryService.run_sql`) for model and user SQL
+- **Date:** 2026-12-20
+- **Decision:** No trusted SQL source; Phase 4's editable SQL will call the same method.
+- **Reason:** Complete mediation; one place to secure and test.
+
+## D-022: The model's confidence is stored as `model_confidence` and labelled unverified
+- **Date:** 2026-12-20
+- **Decision:** Keep the field but never present it as measured confidence.
+- **Reason:** In a recorded run the model reported 0.9 for SQL that added an unrequested filter.
+- **Consequences:** Phase 3 builds a verified composite confidence.

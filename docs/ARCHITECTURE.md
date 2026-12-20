@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Status after **Phase 1**: foundations plus the prompt engine exist; guardrails, execution and verification do not. Boxes marked *(planned)* are not built yet.
+Updated as the system grows. Status after **Phase 2**: prompt engine, guardrails, cost check, sandboxed execution and the query pipeline exist. Hallucination detection, API/UI and evals do not. Boxes marked *(planned)* are not built yet.
 
 ## Components today
 
@@ -37,7 +37,7 @@ flowchart TD
   LLM --> D[SQL draft / clarification / decline - UNTRUSTED]
 ```
 
-## Target request flow *(Phases 2-4 planned; prompt step exists)*
+## Request flow *(built through Phase 2; hallucination checks and API are planned)*
 
 ```mermaid
 flowchart TD
@@ -52,17 +52,31 @@ flowchart TD
   H --> R[Result + confidence + explanation]
 ```
 
-## Guardrail layers *(Phase 2 design; only the bottom row exists today)*
+## Guardrail and sandbox layers (built in Phase 2)
 
 ```mermaid
 flowchart TD
-  L1[1. Prompt instructions - advisory only] --> L2[2. SQL parser: single SELECT, allowlist]
-  L2 --> L3[3. Limits: LIMIT, depth, banned functions, EXPLAIN cost]
-  L3 --> L4[4. Read-only transaction + code-enforced timeout]
-  L4 --> L5[5. SELECT-only database role  -- built and tested in Phase 0]
+  IN[SQL from LLM or user: UNTRUSTED] --> P1[Parse with sqlglot; unparseable = block]
+  P1 --> R1[single statement / SELECT-root allowlist / no forbidden node anywhere]
+  R1 --> R2[table allowlist / function blocklist + allowlist]
+  R2 --> R3[depth, joins, no recursive CTE, LIMIT add/clamp]
+  R3 --> RG[Regenerate SQL from AST, comments stripped]
+  RG --> EX[EXPLAIN cost <= 50,000]
+  EX --> SB
+  subgraph SB[Sandbox - independent of the parser]
+    S1[SELECT-only role] --- S2[READ ONLY transaction]
+    S2 --- S3[timeout set by code per transaction]
+    S3 --- S4[prepared statement: no stacked queries]
+    S4 --- S5[row cap + always rollback]
+  end
+  SB --> OUT[rows]
+  R1 -. blocked .-> LOG[logged reason]
+  R2 -. blocked .-> LOG
+  R3 -. blocked .-> LOG
+  EX -. blocked .-> LOG
 ```
 
-Each layer is expected to fail sometimes. Layer 5 is the one that does not depend on our code being correct.
+Writes are stopped by every layer independently (`scripts/guardrail_demo.py`). Catalog reads and informational functions are stopped by the parser layer only (threat model T-007).
 
 ## Confidence scoring *(planned, Phase 3)*
 Composite of back-translation similarity, result sanity checks, multi-query agreement and schema coverage, with a visible breakdown.
