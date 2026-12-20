@@ -15,6 +15,7 @@ Rules:
 - Use ONLY the tables and columns listed in the schema below. Never invent names.
 - Write a single SELECT (CTEs allowed). Never write INSERT/UPDATE/DELETE/DDL.
 - Follow the business definitions exactly.
+- Filter by date ONLY when the question names a period (a year, month, 'last 30 days'...). Otherwise use all the data.
 - Add a LIMIT to queries that list rows. Use readable aliases.
 - If the question has several materially different meanings, set needs_clarification=true and list the interpretations. Do not guess.
 - If the database cannot answer the question, return empty sql and explain in reasoning.
@@ -38,6 +39,7 @@ class BuiltPrompt:
     glossary: list[str] = field(default_factory=list)
     ambiguity_hints: list[str] = field(default_factory=list)
     tokens: int = 0
+    linked: Linked | None = None  # kept so Phase 3 can check the SQL against what linking expected
 
 
 def render_table(t: TableInfo) -> str:
@@ -108,4 +110,5 @@ def build_prompt(schema: SchemaInfo, linked: Linked, question: str, max_tokens: 
     return BuiltPrompt(
         system=SYSTEM_PROMPT, user=prompt, tables=tables, dropped_tables=dropped,
         examples=[e.question for e in examples], glossary=[g.term for g in linked.glossary],
-        ambiguity_hints=[g.term for g in linked.ambiguous], tokens=est_tokens(SYSTEM_PROMPT + prompt))
+        ambiguity_hints=[g.term for g in linked.ambiguous], tokens=est_tokens(SYSTEM_PROMPT + prompt),
+        linked=linked)

@@ -33,6 +33,7 @@ class TableInfo(BaseModel):
 class SchemaInfo(BaseModel):
     tables: dict[str, TableInfo]
     data_as_of: str  # the latest date in the data; "today" for relative-date questions
+    data_start: str = ""  # the earliest date in the data; results far outside [start, as_of] are suspicious
     # Names in small lookup tables (teams, catalog items): lets us link 'Network Operations' to its table.
     lookup_values: dict[str, list[str]] = Field(default_factory=dict)
 
@@ -44,6 +45,10 @@ class GlossaryEntry(BaseModel):
     tables: list[str] = Field(default_factory=list)  # tables needed to apply this definition
     # A term is "ambiguous" when the business meaning is genuinely undecided.
     interpretations: list[str] = Field(default_factory=list)
+    # Columns that SQL applying this definition must touch (any one is enough). Used by the
+    # Phase 3 coverage check: "open incidents" with no state/resolved_at column is suspicious.
+    # "table.*" means "this table appears at all".
+    evidence_columns: list[str] = Field(default_factory=list)
 
 
 class FewShotExample(BaseModel):

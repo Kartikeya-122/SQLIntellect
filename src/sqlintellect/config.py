@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # Ollama silently truncates prompts beyond its context window (often 2-4k tokens),
     # which would drop the schema without any error. Set it explicitly.
     llm_num_ctx: int = 8192
+    # Model for the independent second attempt in the agreement check. Empty = same model.
+    # A different model decorrelates errors (stronger evidence) but costs a model swap.
+    verify_llm_model: str = ""
     ollama_base_url: str = "http://localhost:11434"
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None

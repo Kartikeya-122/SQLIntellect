@@ -63,5 +63,5 @@ def introspect(engine: Engine) -> SchemaInfo:
                     lookups[name] = [r for (r,) in conn.execute(text(f"SELECT name FROM {q(name)}"))]  # noqa: S608
 
     with engine.connect() as conn:
-        as_of = conn.execute(text("SELECT max(opened_at)::date FROM incidents")).scalar()
-    return SchemaInfo(tables=tables, data_as_of=str(as_of), lookup_values=lookups)
+        start, as_of = conn.execute(text("SELECT min(opened_at)::date, max(opened_at)::date FROM incidents")).one()
+    return SchemaInfo(tables=tables, data_as_of=str(as_of), data_start=str(start), lookup_values=lookups)

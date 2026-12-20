@@ -6,6 +6,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from sqlintellect.verification.models import ConfidenceReport
+
 
 class RuleResult(BaseModel):
     rule: str
@@ -46,9 +48,10 @@ class QueryResult(BaseModel):
     sql: str | None = None                   # the SQL as proposed
     executed_sql: str | None = None
     explanation: str = ""
-    model_confidence: float | None = None    # the model's self-report; NOT a verified confidence (Phase 3)
+    model_confidence: float | None = None    # the model's self-report: shown for contrast, never trusted
     clarifying_question: str = ""
     interpretations: list[str] = Field(default_factory=list)
     validation: ValidationReport | None = None
     execution: ExecutionResult | None = None
+    confidence: ConfidenceReport | None = None  # Phase 3: verified confidence with its breakdown
     error: str = ""
