@@ -10,3 +10,6 @@ logs/
 data/*.csv
 .idea/
 .vscode/
+
+# Local project brief, not part of the repo
+Project 3 - Text-to-SQL with Guardrails - Claude Code prompt.md
