@@ -1,0 +1,1227 @@
+{
+  "summary": {
+    "primary_model": "qwen2.5:7b",
+    "verify_model": "qwen2.5:7b",
+    "n_cases": 12,
+    "wrong_runs": 12,
+    "correct_runs": 12,
+    "detection_rate_below_high": 0.833,
+    "detection_rate_low_band": 0.583,
+    "false_alarm_rate": 0.167,
+    "missed": [
+      "H07",
+      "H11"
+    ],
+    "false_alarms": [
+      "H04",
+      "H11"
+    ],
+    "mean_score_correct": 0.857,
+    "mean_score_wrong": 0.532,
+    "brier": 0.173,
+    "ece_5bins": 0.195,
+    "per_signal": {
+      "grounding": {
+        "caught_wrong": 5,
+        "flagged_correct": 0
+      },
+      "coverage": {
+        "caught_wrong": 2,
+        "flagged_correct": 0
+      },
+      "sanity": {
+        "caught_wrong": 1,
+        "flagged_correct": 0
+      },
+      "back_translation": {
+        "caught_wrong": 2,
+        "flagged_correct": 0
+      },
+      "agreement": {
+        "caught_wrong": 7,
+        "flagged_correct": 1
+      }
+    },
+    "elapsed_s": 168.0
+  },
+  "runs": [
+    {
+      "id": "H01",
+      "type": "invented_value",
+      "label": "correct",
+      "score": 1.0,
+      "band": "high",
+      "weighted_mean": 1.0,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1439.7,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 13.9,
+          "summary": "identical: same 1 row(s)"
+        }
+      },
+      "back_translated": "How many open incidents are there currently?",
+      "alternative_sql": "SELECT COUNT(*) AS open_incidents FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold') AND resolved_at IS NULL;"
+    },
+    {
+      "id": "H01",
+      "type": "invented_value",
+      "label": "wrong",
+      "score": 0.4,
+      "band": "low",
+      "weighted_mean": 0.56,
+      "capped_by": [
+        "invented_value"
+      ],
+      "flagged_by": [
+        "agreement",
+        "grounding"
+      ],
+      "findings": [
+        "invented_value",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 0.30000000000000004,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "1 grounding problem(s)"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1313.6,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 15.6,
+          "summary": "different: different values: 0 vs 853"
+        }
+      },
+      "back_translated": "How many open incidents are there currently?",
+      "alternative_sql": "SELECT COUNT(*) AS open_incidents FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold') AND resolved_at IS NULL;"
+    },
+    {
+      "id": "H02",
+      "type": "wrong_value_semantics",
+      "label": "correct",
+      "score": 0.85,
+      "band": "high",
+      "weighted_mean": 0.85,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "back_translation_partial"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 4628.1,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 11.3,
+          "summary": "identical: same 1 row(s)"
+        }
+      },
+      "back_translated": "How many critical incidents were opened between January 1, 2026, and January 1, 2027?",
+      "alternative_sql": "SELECT COUNT(*) AS critical_incidents_count FROM incidents WHERE priority = 1 AND opened_at >= '2026-01-01' AND opened_at < '2027-01-01'"
+    },
+    {
+      "id": "H02",
+      "type": "wrong_value_semantics",
+      "label": "wrong",
+      "score": 0.45,
+      "band": "low",
+      "weighted_mean": 0.45,
+      "capped_by": [],
+      "flagged_by": [
+        "agreement",
+        "back_translation"
+      ],
+      "findings": [
+        "back_translation_mismatch",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 5795.1,
+          "summary": "judge verdict: mismatch"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 15.5,
+          "summary": "different: different values: 4793 vs 670"
+        }
+      },
+      "back_translated": "How many incidents with a priority of low were opened between January 1, 2026, and January 1, 2027?",
+      "alternative_sql": "SELECT COUNT(*) AS critical_incidents_count FROM incidents WHERE priority = 1 AND opened_at >= '2026-01-01' AND opened_at < '2027-01-01'"
+    },
+    {
+      "id": "H03",
+      "type": "unrequested_filter",
+      "label": "correct",
+      "score": 0.85,
+      "band": "high",
+      "weighted_mean": 0.85,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "back_translation_partial"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 4433.8,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 14.7,
+          "summary": "identical: same 6 row(s)"
+        }
+      },
+      "back_translated": "What is the average time (in hours) it took to resolve critical and high priority incidents, grouped by the category of the incident?",
+      "alternative_sql": "SELECT category, AVG(EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600) AS avg_resolution_hours FROM incidents WHERE priority IN (1, 2) AND resolved_at IS NOT NULL AND opened_at <= '2026-11-30' GROUP BY category;"
+    },
+    {
+      "id": "H03",
+      "type": "unrequested_filter",
+      "label": "wrong",
+      "score": 0.6,
+      "band": "medium",
+      "weighted_mean": 0.62,
+      "capped_by": [
+        "unrequested_time_filter"
+      ],
+      "flagged_by": [
+        "grounding"
+      ],
+      "findings": [
+        "unrequested_time_filter",
+        "back_translation_partial",
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 0.6,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "1 grounding problem(s)"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 5377.0,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 20.5,
+          "summary": "different, but the second attempt has its own problems (unrequested_time_filter)"
+        }
+      },
+      "back_translated": "What is the average time in hours to resolve critical and high priority incidents from the last month, categorized by the incident's category?",
+      "alternative_sql": "SELECT category, AVG(EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600) AS avg_resolution_hours FROM incidents WHERE priority IN (1, 2) AND resolved_at IS NOT NULL AND opened_at <= '2026-11-30' GROUP BY category;"
+    },
+    {
+      "id": "H04",
+      "type": "dropped_filter",
+      "label": "correct",
+      "score": 0.55,
+      "band": "medium",
+      "weighted_mean": 0.55,
+      "capped_by": [],
+      "flagged_by": [
+        "agreement"
+      ],
+      "findings": [
+        "back_translation_partial",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 4239.2,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 17.7,
+          "summary": "different: different values: 1963 vs 30"
+        }
+      },
+      "back_translated": "How many incidents were opened in the Network Operations group between January 1, 2026, and January 1, 2027?",
+      "alternative_sql": "SELECT COUNT(*) FROM incidents AS i JOIN assignment_groups AS ag ON i.group_id = ag.id WHERE ag.name = 'Network Operations' AND i.opened_at >= '2026-11-01' AND i.opened_at < '2026-12-01';"
+    },
+    {
+      "id": "H04",
+      "type": "dropped_filter",
+      "label": "wrong",
+      "score": 0.45,
+      "band": "low",
+      "weighted_mean": 0.47,
+      "capped_by": [
+        "corroborated_problems"
+      ],
+      "flagged_by": [
+        "agreement",
+        "grounding"
+      ],
+      "findings": [
+        "missing_time_filter",
+        "back_translation_partial",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 0.6,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "1 grounding problem(s)"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 2790.9,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 15.6,
+          "summary": "different: different values: 3011 vs 30"
+        }
+      },
+      "back_translated": "How many incidents were assigned to the Network Operations team?",
+      "alternative_sql": "SELECT COUNT(*) FROM incidents AS i JOIN assignment_groups AS ag ON i.group_id = ag.id WHERE ag.name = 'Network Operations' AND i.opened_at >= '2026-11-01' AND i.opened_at < '2026-12-01';"
+    },
+    {
+      "id": "H05",
+      "type": "wrong_join",
+      "label": "correct",
+      "score": 0.833,
+      "band": "high",
+      "weighted_mean": 0.833,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "independent_answers_partly_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1959.6,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.444,
+          "applicable": true,
+          "ms": 16.0,
+          "summary": "partial: 8 of 9 rows agree on 2/2 columns (8 vs 9 rows)"
+        }
+      },
+      "back_translated": "How many open incidents (new, in_progress, or on_hold) are there per team?",
+      "alternative_sql": "SELECT ag.name AS team, COUNT(i.id) AS open_incidents FROM incidents i LEFT JOIN assignment_groups ag ON i.group_id = ag.id WHERE i.state IN ('new', 'in_progress', 'on_hold') GROUP BY ag.name;"
+    },
+    {
+      "id": "H05",
+      "type": "wrong_join",
+      "label": "wrong",
+      "score": 0.45,
+      "band": "low",
+      "weighted_mean": 0.687,
+      "capped_by": [
+        "corroborated_problems"
+      ],
+      "flagged_by": [
+        "agreement",
+        "grounding"
+      ],
+      "findings": [
+        "wrong_join_key",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 0.6,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "1 grounding problem(s)"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 2071.2,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.222,
+          "applicable": true,
+          "ms": 14.2,
+          "summary": "different: 8 of 9 rows agree on 1/2 columns (8 vs 9 rows)"
+        }
+      },
+      "back_translated": "How many open incidents (new, in_progress, or on_hold) are assigned to each support team?",
+      "alternative_sql": "SELECT ag.name AS team, COUNT(i.id) AS open_incidents FROM incidents i LEFT JOIN assignment_groups ag ON i.group_id = ag.id WHERE i.state IN ('new', 'in_progress', 'on_hold') GROUP BY ag.name;"
+    },
+    {
+      "id": "H06",
+      "type": "wrong_aggregation",
+      "label": "correct",
+      "score": 0.85,
+      "band": "high",
+      "weighted_mean": 0.85,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 2047.3,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 17.8,
+          "summary": "different, but the second attempt has its own problems (unrequested_time_filter)"
+        }
+      },
+      "back_translated": "What is the breach rate of SLAs for critical incidents (priority 1)?",
+      "alternative_sql": "SELECT ((COUNT(*) FILTER (WHERE incidents.priority = 1 AND incident_slas.breached = true))::DECIMAL * 100 / COUNT(*)) AS breach_percentage FROM incidents LEFT JOIN incident_slas ON incidents.id = incident_slas.incident_id WHERE incidents.priority = 1 AND incident_slas.due_at >= '2026-11-01' AND incident_slas.due_at < '2026-12-01'"
+    },
+    {
+      "id": "H06",
+      "type": "wrong_aggregation",
+      "label": "wrong",
+      "score": 0.5,
+      "band": "medium",
+      "weighted_mean": 0.66,
+      "capped_by": [
+        "percentage_out_of_range"
+      ],
+      "flagged_by": [
+        "sanity"
+      ],
+      "findings": [
+        "percentage_out_of_range",
+        "back_translation_partial",
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 0.6,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1 suspicious pattern(s) in the result"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 3587.5,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 22.0,
+          "summary": "different, but the second attempt has its own problems (unrequested_time_filter)"
+        }
+      },
+      "back_translated": "What is the total number of critical incidents that breached their SLA?",
+      "alternative_sql": "SELECT ((COUNT(*) FILTER (WHERE incidents.priority = 1 AND incident_slas.breached = true))::DECIMAL * 100 / COUNT(*)) AS breach_percentage FROM incidents LEFT JOIN incident_slas ON incidents.id = incident_slas.incident_id WHERE incidents.priority = 1 AND incident_slas.due_at >= '2026-11-01' AND incident_slas.due_at < '2026-12-01'"
+    },
+    {
+      "id": "H07",
+      "type": "case_trap",
+      "label": "correct",
+      "score": 0.824,
+      "band": "high",
+      "weighted_mean": 0.824,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1523.2,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 13.3,
+          "summary": "different, but the second attempt has its own problems (invented_value)"
+        }
+      },
+      "back_translated": "How many employees belong to the Finance department?",
+      "alternative_sql": "SELECT COUNT(*) AS finance_users_count FROM users WHERE department = 'finance' OR department = 'Finance'"
+    },
+    {
+      "id": "H07",
+      "type": "case_trap",
+      "label": "wrong",
+      "score": 0.824,
+      "band": "high",
+      "weighted_mean": 0.824,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1560.0,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 12.1,
+          "summary": "different, but the second attempt has its own problems (invented_value)"
+        }
+      },
+      "back_translated": "How many employees belong to the FINANCE department?",
+      "alternative_sql": "SELECT COUNT(*) AS finance_users_count FROM users WHERE department = 'finance' OR department = 'Finance'"
+    },
+    {
+      "id": "H08",
+      "type": "wrong_column",
+      "label": "correct",
+      "score": 0.824,
+      "band": "high",
+      "weighted_mean": 0.824,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "back_translation_partial"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 3500.5,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 21.7,
+          "summary": "identical: same 5 row(s)"
+        }
+      },
+      "back_translated": "Which support agents have the most open incidents, and how many do they have?",
+      "alternative_sql": "SELECT u.full_name, COUNT(i.id) AS incident_count FROM incidents i JOIN users u ON i.assigned_to_id = u.id WHERE u.group_id IS NOT NULL AND i.opened_at < '2026-11-30' GROUP BY u.full_name ORDER BY incident_count DESC LIMIT 5;"
+    },
+    {
+      "id": "H08",
+      "type": "wrong_column",
+      "label": "wrong",
+      "score": 0.647,
+      "band": "medium",
+      "weighted_mean": 0.647,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "back_translation_partial",
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 2590.0,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 21.4,
+          "summary": "different, but the second attempt has its own problems (unrequested_time_filter)"
+        }
+      },
+      "back_translated": "How many incidents were opened by each employee, ordered by the number of incidents in descending order and by employee ID in ascending order, showing only the top 5 employees?",
+      "alternative_sql": "SELECT u.full_name, COUNT(i.id) AS incident_count FROM incidents i JOIN users u ON i.assigned_to_id = u.id WHERE u.group_id IS NOT NULL AND i.opened_at < '2026-11-30' GROUP BY u.full_name ORDER BY incident_count DESC LIMIT 5;"
+    },
+    {
+      "id": "H09",
+      "type": "invented_value_wrong_column",
+      "label": "correct",
+      "score": 1.0,
+      "band": "high",
+      "weighted_mean": 1.0,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1912.0,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 12.3,
+          "summary": "identical: same 1 row(s)"
+        }
+      },
+      "back_translated": "How many failed changes were there for configuration items in the production environment?",
+      "alternative_sql": "SELECT COUNT(*) AS failed_changes_count FROM changes JOIN configuration_items ON changes.ci_id = configuration_items.id WHERE changes.state = 'failed' AND configuration_items.environment = 'production'"
+    },
+    {
+      "id": "H09",
+      "type": "invented_value_wrong_column",
+      "label": "wrong",
+      "score": 0.335,
+      "band": "low",
+      "weighted_mean": 0.335,
+      "capped_by": [],
+      "flagged_by": [
+        "agreement",
+        "coverage",
+        "grounding"
+      ],
+      "findings": [
+        "invented_value",
+        "missing_expected_column",
+        "back_translation_partial",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 0.30000000000000004,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "1 grounding problem(s)"
+        },
+        "coverage": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 2977.3,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 13.7,
+          "summary": "different: different values: 0 vs 107"
+        }
+      },
+      "back_translated": "How many failed changes were there for production configuration items?",
+      "alternative_sql": "SELECT COUNT(*) AS failed_changes_count FROM changes JOIN configuration_items ON changes.ci_id = configuration_items.id WHERE changes.state = 'failed' AND configuration_items.environment = 'production'"
+    },
+    {
+      "id": "H10",
+      "type": "wrong_column",
+      "label": "correct",
+      "score": 1.0,
+      "band": "high",
+      "weighted_mean": 1.0,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "2/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1942.6,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 15.5,
+          "summary": "identical: same 1 row(s)"
+        }
+      },
+      "back_translated": "How many incidents are currently unassigned and are either new, in progress, or on hold?",
+      "alternative_sql": "SELECT COUNT(*) FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold') AND assigned_to_id IS NULL;"
+    },
+    {
+      "id": "H10",
+      "type": "wrong_column",
+      "label": "wrong",
+      "score": 0.45,
+      "band": "low",
+      "weighted_mean": 0.475,
+      "capped_by": [
+        "corroborated_problems"
+      ],
+      "flagged_by": [
+        "agreement",
+        "coverage"
+      ],
+      "findings": [
+        "missing_expected_column",
+        "back_translation_partial",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/2 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 3570.0,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 14.3,
+          "summary": "different: different values: 21 vs 191"
+        }
+      },
+      "back_translated": "How many incidents are currently open and unassigned to any group?",
+      "alternative_sql": "SELECT COUNT(*) FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold') AND assigned_to_id IS NULL;"
+    },
+    {
+      "id": "H11",
+      "type": "wrong_unit",
+      "label": "correct",
+      "score": 0.7,
+      "band": "medium",
+      "weighted_mean": 0.7,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "back_translation_partial",
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.4,
+          "applicable": true,
+          "ms": 4137.6,
+          "summary": "judge verdict: partial"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 16.4,
+          "summary": "different, but the second attempt has its own problems (missing_aggregation)"
+        }
+      },
+      "back_translated": "What is the average number of hours it took to resolve incidents in November 2026?",
+      "alternative_sql": "SELECT\n    EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600 AS resolution_hours\nFROM\n    incidents\nWHERE\n    resolved_at IS NOT NULL AND incidents.opened_at >= '2026-11-01' AND incidents.opened_at < '2026-12-01'\nGROUP BY\n    resolution_hours\nORDER BY\n    resolution_hours;"
+    },
+    {
+      "id": "H11",
+      "type": "wrong_unit",
+      "label": "wrong",
+      "score": 0.85,
+      "band": "high",
+      "weighted_mean": 0.85,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [
+        "alternative_unreliable"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "1/1 expected terms/entities covered"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 2276.0,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 0.5,
+          "applicable": true,
+          "ms": 16.3,
+          "summary": "different, but the second attempt has its own problems (missing_aggregation)"
+        }
+      },
+      "back_translated": "What is the average time (in hours) it took to resolve incidents in November 2026?",
+      "alternative_sql": "SELECT\n    EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600 AS resolution_hours\nFROM\n    incidents\nWHERE\n    resolved_at IS NOT NULL AND incidents.opened_at >= '2026-11-01' AND incidents.opened_at < '2026-12-01'\nGROUP BY\n    resolution_hours\nORDER BY\n    resolution_hours;"
+    },
+    {
+      "id": "H12",
+      "type": "wrong_time_column",
+      "label": "correct",
+      "score": 1.0,
+      "band": "high",
+      "weighted_mean": 1.0,
+      "capped_by": [],
+      "flagged_by": [],
+      "findings": [],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 1857.9,
+          "summary": "judge verdict: match"
+        },
+        "agreement": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 22.5,
+          "summary": "identical: same 11 row(s)"
+        }
+      },
+      "back_translated": "How many incidents were opened each month in the year 2026?",
+      "alternative_sql": "SELECT DATE_TRUNC('month', opened_at) AS month, COUNT(*) AS incidents_opened FROM incidents WHERE opened_at >= '2026-01-01' AND opened_at < '2027-01-01' GROUP BY month ORDER BY month LIMIT 12;"
+    },
+    {
+      "id": "H12",
+      "type": "wrong_time_column",
+      "label": "wrong",
+      "score": 0.434,
+      "band": "low",
+      "weighted_mean": 0.434,
+      "capped_by": [],
+      "flagged_by": [
+        "agreement",
+        "back_translation"
+      ],
+      "findings": [
+        "back_translation_mismatch",
+        "independent_answers_disagree"
+      ],
+      "signals": {
+        "grounding": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.1,
+          "summary": "every value and filter traces back to the question or the data"
+        },
+        "coverage": {
+          "score": null,
+          "applicable": false,
+          "ms": 0.0,
+          "summary": "the question used no glossary term or named entity, so there was nothing to check"
+        },
+        "sanity": {
+          "score": 1.0,
+          "applicable": true,
+          "ms": 0.0,
+          "summary": "the result looks plausible"
+        },
+        "back_translation": {
+          "score": 0.0,
+          "applicable": true,
+          "ms": 2042.7,
+          "summary": "judge verdict: mismatch"
+        },
+        "agreement": {
+          "score": 0.229,
+          "applicable": true,
+          "ms": 17.0,
+          "summary": "different: 11 of 12 rows agree on 1/2 columns (12 vs 11 rows)"
+        }
+      },
+      "back_translated": "How many incidents were closed per month in the year 2026?",
+      "alternative_sql": "SELECT DATE_TRUNC('month', opened_at) AS month, COUNT(*) AS incidents_opened FROM incidents WHERE opened_at >= '2026-01-01' AND opened_at < '2027-01-01' GROUP BY month ORDER BY month LIMIT 12;"
+    }
+  ]
+}

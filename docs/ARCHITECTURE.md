@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Status after **Phase 2**: prompt engine, guardrails, cost check, sandboxed execution and the query pipeline exist. Hallucination detection, API/UI and evals do not. Boxes marked *(planned)* are not built yet.
+Updated as the system grows. Status after **Phase 3**: prompt engine, guardrails, cost check, sandboxed execution, the query pipeline and hallucination detection with composite confidence exist. API/UI and evals do not. Boxes marked *(planned)* are not built yet.
 
 ## Components today
 
@@ -37,7 +37,7 @@ flowchart TD
   LLM --> D[SQL draft / clarification / decline - UNTRUSTED]
 ```
 
-## Request flow *(built through Phase 2; hallucination checks and API are planned)*
+## Request flow *(built through Phase 3; API is planned)*
 
 ```mermaid
 flowchart TD
@@ -48,8 +48,9 @@ flowchart TD
   G --> V[Guardrails<br/>parse, allowlist, limits, EXPLAIN cost]
   V -- blocked --> X[Refusal + logged reason]
   V -- allowed --> S[Sandbox<br/>READ ONLY txn + SELECT-only role + timeout]
-  S --> H[Hallucination checks<br/>back-translation, sanity, agreement]
-  H --> R[Result + confidence + explanation]
+  S --> H[Verification<br/>grounding, coverage, sanity,<br/>back-translation, agreement]
+  H --> R[Result + confidence breakdown + explanation]
+  H -. second attempt's SQL .-> V
 ```
 
 ## Guardrail and sandbox layers (built in Phase 2)
@@ -78,8 +79,31 @@ flowchart TD
 
 Writes are stopped by every layer independently (`scripts/guardrail_demo.py`). Catalog reads and informational functions are stopped by the parser layer only (threat model T-007).
 
-## Confidence scoring *(planned, Phase 3)*
-Composite of back-translation similarity, result sanity checks, multi-query agreement and schema coverage, with a visible breakdown.
+## Verification and confidence (built in Phase 3)
+
+Guardrails decide whether SQL is **safe** to run. Verification runs after execution and estimates whether the answer is **correct**. It never blocks; it attaches a `ConfidenceReport` to the result.
+
+```mermaid
+flowchart TD
+  R[Executed answer<br/>question + SQL + rows] --> F[Parse SQL into facts<br/>sqlfacts.py]
+  F --> GR[grounding<br/>invented values, wrong join key,<br/>invented / dropped time window,<br/>missing aggregation, top-N]
+  F --> CO[coverage<br/>glossary evidence columns,<br/>named-entity tables]
+  R --> SA[sanity<br/>empty, NULL-heavy, ranges,<br/>dates outside data, duplicates]
+  R --> BT[back-translation<br/>LLM describes SQL blind,<br/>LLM judge compares]
+  R --> AG[agreement<br/>independent 2nd attempt<br/>-> SAME guardrails + sandbox<br/>-> compare result sets]
+  GR & CO & SA & BT & AG --> CB[combine<br/>weighted mean of applicable signals<br/>min with every finding's cap<br/>corroboration + thin-evidence caps]
+  CB --> OUT[score + band high/medium/low/unverified<br/>+ per-signal breakdown + model self-report for contrast]
+```
+
+| Signal | Cost | Catches | Blind to |
+|---|---|---|---|
+| grounding | ~1 ms, no LLM | invented values, wrong FK join, invented/dropped time windows, missing aggregation | wrong-but-valid values (priority 4 vs 1) |
+| coverage | ~0 ms, no LLM | a glossary term or named entity the SQL ignores | questions with no glossary term (not applicable) |
+| sanity | ~0 ms, no LLM | impossible results (negative durations, rates > 100, dates outside data, all-NULL columns) | plausible-looking wrong numbers |
+| back-translation | 2 LLM calls | filters/values/aggregations that differ in meaning | SQL whose text "says" the right thing (`state = 'open'`) |
+| agreement | 1 LLM call + 1 query | most wrong answers, if the second attempt is right | errors both attempts share (same model, same prompt) |
+
+Latency and detection numbers are in [phase-03](learning/phase-03-hallucination-detection.md).
 
 ## Data model
 See the ER diagram in [phase-00, Step 5](learning/phase-00-setup-and-database.md#step-5-designing-the-itsm-schema).

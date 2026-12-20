@@ -1,0 +1,73 @@
+H01 invented_value               correct score=0.97 high   ok          flagged_by=-
+H01 invented_value               wrong   score=0.40 low    CAUGHT      flagged_by=agreement,grounding
+H02 wrong_value_semantics        correct score=0.75 medium FALSE ALARM flagged_by=back_translation
+H02 wrong_value_semantics        wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation
+H03 unrequested_filter           correct score=0.75 medium FALSE ALARM flagged_by=back_translation
+H03 unrequested_filter           wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation,grounding
+H04 dropped_filter               correct score=0.45 low    FALSE ALARM flagged_by=agreement,back_translation
+H04 dropped_filter               wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation,grounding
+H05 wrong_join                   correct score=0.83 high   ok          flagged_by=-
+H05 wrong_join                   wrong   score=0.45 low    CAUGHT      flagged_by=agreement,grounding
+H06 wrong_aggregation            correct score=0.60 medium FALSE ALARM flagged_by=agreement
+H06 wrong_aggregation            wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation,sanity
+H07 case_trap                    correct score=0.60 medium FALSE ALARM flagged_by=agreement
+H07 case_trap                    wrong   score=0.60 medium CAUGHT      flagged_by=agreement
+H08 wrong_column                 correct score=0.45 low    FALSE ALARM flagged_by=agreement,back_translation
+H08 wrong_column                 wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation
+H09 invented_value_wrong_column  correct score=1.00 high   ok          flagged_by=-
+H09 invented_value_wrong_column  wrong   score=0.34 low    CAUGHT      flagged_by=agreement,back_translation,coverage,grounding
+H10 wrong_column                 correct score=1.00 high   ok          flagged_by=-
+H10 wrong_column                 wrong   score=0.45 low    CAUGHT      flagged_by=agreement,back_translation,coverage
+H11 wrong_unit                   correct score=0.45 low    FALSE ALARM flagged_by=agreement,back_translation
+H11 wrong_unit                   wrong   score=0.60 medium CAUGHT      flagged_by=agreement
+H12 wrong_time_column            correct score=0.60 medium FALSE ALARM flagged_by=agreement
+H12 wrong_time_column            wrong   score=0.35 low    CAUGHT      flagged_by=agreement,back_translation
+{
+  "primary_model": "qwen2.5:7b",
+  "verify_model": "qwen2.5:7b",
+  "n_cases": 12,
+  "wrong_runs": 12,
+  "correct_runs": 12,
+  "detection_rate_below_high": 1.0,
+  "detection_rate_low_band": 0.833,
+  "false_alarm_rate": 0.667,
+  "missed": [],
+  "false_alarms": [
+    "H02",
+    "H03",
+    "H04",
+    "H06",
+    "H07",
+    "H08",
+    "H11",
+    "H12"
+  ],
+  "mean_score_correct": 0.704,
+  "mean_score_wrong": 0.453,
+  "brier": 0.17,
+  "ece_5bins": 0.137,
+  "per_signal": {
+    "grounding": {
+      "caught_wrong": 5,
+      "flagged_correct": 0
+    },
+    "coverage": {
+      "caught_wrong": 2,
+      "flagged_correct": 0
+    },
+    "sanity": {
+      "caught_wrong": 1,
+      "flagged_correct": 0
+    },
+    "back_translation": {
+      "caught_wrong": 8,
+      "flagged_correct": 5
+    },
+    "agreement": {
+      "caught_wrong": 12,
+      "flagged_correct": 6
+    }
+  },
+  "elapsed_s": 435.1
+}
+wrote evals\results\phase3_planted_qwen2.5-7b_vs_qwen2.5-7b.json

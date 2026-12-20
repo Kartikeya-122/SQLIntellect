@@ -140,3 +140,57 @@ One entry per decision. Newest last.
 - **Decision:** Keep the field but never present it as measured confidence.
 - **Reason:** In a recorded run the model reported 0.9 for SQL that added an unrequested filter.
 - **Consequences:** Phase 3 builds a verified composite confidence.
+
+## D-023: Verification is a separate stage that never blocks
+- **Date:** 2026-12-20
+- **Decision:** After a query executes, `Verifier` attaches a `ConfidenceReport` to the result. It does not block or rewrite anything.
+- **Reason:** Guardrails answer "is it safe?"; that is a hard yes/no. Verification answers "is it right?", which is a probability. A suspicious answer is still useful when shown with a warning, and blocking on a noisy signal would teach users to ignore the system.
+- **Consequences:** The UI (Phase 4) must show the band and the findings prominently. Phase 5 measures whether the bands mean what they say.
+
+## D-024: Deterministic checks first; LLM checks second
+- **Date:** 2026-12-20
+- **Decision:** Grounding, coverage and sanity read the parse tree and the result rows (milliseconds, no model). Back-translation and agreement use the LLM.
+- **Reason:** Deterministic checks are free, repeatable, unit-testable and cannot themselves hallucinate. LLM checks catch meaning-level errors the parser can't see, but they are slow and noisy.
+- **Consequences:** Each deterministic rule is written for a hallucination type we have seen, with a test that it fires and a test that the correct version does not.
+
+## D-025: Back-translation is blind, with a separate judge; embedding similarity is recorded, not scored
+- **Date:** 2026-12-20
+- **Decision:** The describer sees the SQL, the schema of its tables, and structure parsed from the SQL, but never the user's question. A second call judges the two questions. Cosine similarity of their embeddings is kept as evidence only.
+- **Reason:** A describer that sees the question anchors on it ("yes, this answers it"). In a recorded run, a question with an invented one-month window had cosine similarity 0.924 to the original: embeddings measure topic, not filters.
+- **Consequences:** Two LLM calls per answer. The describer still makes mistakes (it once read `state IN (...)` as "per state"), so the parsed structure is passed in to anchor it to facts. A judge verdict of "partial" was downgraded from major to minor after it fired on 5 of 12 correct queries in the planted run (D-031).
+
+## D-026: Agreement compares result sets; the second attempt is as independent as we can afford
+- **Date:** 2026-12-20
+- **Decision:** The second attempt uses a different system prompt and no worked SQL examples, and optionally a different model (`VERIFY_LLM_MODEL`). Its SQL runs through the same guardrails and sandbox. Results are compared tolerantly (column names, order, extra columns, float rounding ignored; values not).
+- **Reason:** Many SQL texts are correct; the answer is what matters. Shared prompt and model means shared blind spots: in a recorded run, qwen2.5:7b added the same unrequested month window in both attempts, while llama3.1:8b did not.
+- **Consequences:** The default is the same model, because a model swap on our 6 GB GPU cost about 68 s for one check. Both configurations are measured in the Phase 3 doc. Identical SQL text scores 0.9 rather than 1.0, because agreement without independence is weaker evidence.
+
+## D-027: Composite score = weighted mean of applicable signals, bounded by caps
+- **Date:** 2026-12-20
+- **Decision:** Weights (agreement 0.30, back-translation 0.25, grounding 0.20, coverage 0.15, sanity 0.10) are renormalised over the checks that could run. Each serious finding caps the composite. Two or more independent signals with major findings cap it at 0.45. If the checks that ran carry less than half of the total weight, the score cannot reach "high". The model's own confidence is shown but has weight 0.
+- **Reason:** An average lets four clean signals outvote a proof that the answer is wrong (`state = 'open'` matches no row). Not-applicable checks must not count as passes. The model's self-report was 0.9 on wrong SQL.
+- **Consequences:** The weights and caps are priors, not calibrated values. Phase 5 measures calibration (ECE, Brier, reliability bins in `verification/calibration.py`) and adjusts them.
+
+## D-028: System prompt rule "filter by date only when the question names a period"
+- **Date:** 2026-12-20
+- **Decision:** Added to `SYSTEM_PROMPT` after the grounding check repeatedly flagged invented time windows.
+- **Reason:** The "today's date is ..." line, which is needed for relative dates, primed the model to add windows. With the rule, two re-runs of the failing question produced no window, and the "in 2026" question kept its filter.
+- **Consequences:** An example of the detector improving the generator. The detector stays, because prompt rules are advisory.
+
+## D-029: Join keys are checked against declared foreign keys
+- **Date:** 2026-12-20
+- **Decision:** An equi-join where one side is a foreign key to table X but the other side belongs to a different table is a major finding. A join with no declared relationship in either direction is minor.
+- **Reason:** `assignment_groups.id = incidents.assigned_to_id` runs (both integers) and returns nonsense. Back-translation can't see it, because "per team" reads the same either way.
+- **Consequences:** Legitimate non-FK joins (for example on `priority`) get a minor note only.
+
+## D-030: Check the checker: the second attempt's SQL is grounded too
+- **Date:** 2026-12-20
+- **Decision:** When the two answers disagree, run grounding on the second attempt's SQL. If it has its own major or critical findings, agreement scores 0.5 (uninformative) with a minor `alternative_unreliable` finding, instead of a major disagreement.
+- **Reason:** Disagreement means one of the two answers is wrong, not which. In planted Run A (qwen vs qwen), 6 of 12 correct queries were flagged by agreement, and in most of them the second attempt was the one at fault (invented windows, missing aggregation).
+- **Consequences:** Some real disagreements get discounted when both attempts are flawed. Run B measures the trade-off.
+
+## D-031: The planted set is a development set; Phase 5 provides the held-out measurement
+- **Date:** 2026-12-20
+- **Decision:** Report Run A (as designed) and Run B (after the changes Run A motivated) side by side, labelled as development results.
+- **Reason:** Run B's changes (D-030, judge "partial" downgraded to minor, and a timestamp/date comparison bug fix) were chosen by looking at Run A's failures on the same 12 cases, so Run B is optimistic by construction.
+- **Consequences:** No claim of detection or false-alarm rates beyond this set until Phase 5 runs on cases the detectors have never seen.
