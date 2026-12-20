@@ -56,8 +56,9 @@ class SQLDraft(BaseModel):
     """What we ask the LLM to return. Flat on purpose: small local models follow flat
     schemas far more reliably than nested/optional ones.
 
-    Phase 2 extends this with explanation, confidence and columns used. This is a
-    *draft*: nothing here is trusted until the guardrails of Phase 2 have run.
+    `confidence`, `tables_used` and `columns_used` are the MODEL'S CLAIMS. The guardrails
+    derive the real tables/columns from the parsed SQL, and Phase 3 replaces the
+    self-reported confidence with a verified one. Nothing here is trusted.
     """
 
     reasoning: str = Field(description="One or two sentences: which tables/joins/filters and why.")
@@ -65,7 +66,10 @@ class SQLDraft(BaseModel):
     clarifying_question: str = Field(default="", description="Short question to the user; empty unless needs_clarification.")
     interpretations: list[str] = Field(default_factory=list, description="2-4 concrete readings; empty unless needs_clarification.")
     sql: str = Field(default="", description="One PostgreSQL SELECT statement; empty if needs_clarification or unanswerable.")
+    explanation: str = Field(default="", description="One plain-English sentence for a non-technical user: what the query returns.")
+    confidence: float = Field(default=0.5, ge=0.0, le=1.0, description="Your confidence (0-1) that the SQL answers the question as asked.")
     tables_used: list[str] = Field(default_factory=list)
+    columns_used: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _consistent(self) -> "SQLDraft":
