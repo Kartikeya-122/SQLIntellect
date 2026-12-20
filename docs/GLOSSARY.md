@@ -27,3 +27,17 @@ Terms are added as they are introduced. Links point to the phase doc where each 
 | Structured output | Constraining an LLM reply to a JSON schema and validating it. | Phase 0, Step 4 |
 | Synthetic data | Fake data generated to look realistic. | Phase 0, Step 6 |
 | `timestamptz` | Postgres timestamp type storing an absolute moment with timezone handling. | Phase 0, Step 5 |
+| Ambiguity (query) | A question with several materially different meanings; the right response is a clarification, not a guess. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-7-ambiguity-and-clarification) |
+| Business glossary | Hand-written definitions of business terms ("open ticket", "breached SLA") mapped to SQL conditions and tables. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-3-the-semantic-layer-glossary-and-descriptions) |
+| Chain-of-thought (light) | Having the model write short reasoning before the answer; here, the `reasoning` field comes before `sql`. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-1-how-an-llm-writes-sql-and-the-draft-contract) |
+| Context window | The maximum number of tokens a model can read at once. Exceeding it truncates or fails. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-6-assembling-the-prompt-and-the-token-budget) |
+| Cosine similarity | Measure of the angle between two vectors; 1 means same direction (similar meaning). | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-4-schema-linking) |
+| Few-shot prompting | Putting worked examples in the prompt so the model imitates the pattern. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-5-few-shot-examples) |
+| FK bridging | Adding the tables on the shortest foreign-key path between selected tables, so joins are possible. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-4-schema-linking) |
+| In-context learning | The model adapting to examples/information in the prompt without any weight change. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-5-few-shot-examples) |
+| Introspection | Reading a database's own catalog (tables, columns, keys) programmatically. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-2-introspecting-the-schema) |
+| Prompt injection (introduction) | Text in the question or data that tries to give the model new instructions. Our prompt rule against it is advisory only; attacks are tested in Phase 6. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-8-seeing-it-with-a-real-model-honest-results) |
+| Schema linking | Choosing which tables/columns are relevant to a question before building the prompt. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-4-schema-linking) |
+| Semantic layer | The human-written meaning of a schema: descriptions, glossary, ambiguous terms. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-3-the-semantic-layer-glossary-and-descriptions) |
+| Token | A chunk of text (about 4 characters of English) that models read and count; budgets are in tokens. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-6-assembling-the-prompt-and-the-token-budget) |
+| Value linking | Matching a literal entity name in the question (e.g. 'Network Operations') to the table that stores it. | [Phase 1](learning/phase-01-schema-aware-prompt-engine.md#step-4-schema-linking) |

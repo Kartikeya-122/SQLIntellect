@@ -54,3 +54,47 @@ One entry per decision. Newest last.
 - **Decision:** `user.name=Kartikeya-122` and the user's email set in the repo's local config. No `Co-Authored-By` lines.
 - **Reason:** The user asked for the GitHub username as the only author.
 - **Consequences:** The user's email appears in public commit metadata once pushed; they were told how to use a GitHub no-reply address instead.
+
+## D-009: Flat `SQLDraft` output schema with a consistency validator
+- **Date:** 2026-12-20
+- **Decision:** One flat Pydantic model covers answer, clarification and "cannot answer". `reasoning` is the first field. A validator forbids SQL together with a clarification and requires 2+ interpretations.
+- **Alternatives:** Raw SQL text; nested optional clarification object; separate response types.
+- **Reason:** 7B local models follow flat schemas more reliably; one shape is simpler to validate; left-to-right generation benefits from reasoning first.
+- **Consequences:** Phase 2 extends the model (explanation, confidence). `tables_used` is only a claim; Phase 2 will derive the real list from the parsed SQL.
+
+## D-010: Hybrid schema linking (embeddings + glossary + value linking + FK bridging)
+- **Date:** 2026-12-20
+- **Decision:** Top-3 tables by embedding similarity, plus tables forced by glossary matches and by literal entity values, plus tables on the FK path between selected tables.
+- **Alternatives:** Send all tables; embeddings only; keywords only.
+- **Reason:** A first run with embeddings only omitted `assignment_groups` for a question naming a team, making correct SQL impossible. Recall matters more than precision.
+- **Consequences:** More heuristics to test. Retrieval recall must be measured properly in Phase 5. Questions can pull in extra tables (7 for an unanswerable question).
+
+## D-011: Hand-written semantic layer in a Python module; verified against the live DB by tests
+- **Date:** 2026-12-20
+- **Decision:** Table/column descriptions, glossary and ambiguous terms live in `semantic_layer.py`. Tests assert that every described column exists and every table has a description.
+- **Alternatives:** `COMMENT ON` in the database; a YAML file; letting the model infer meaning.
+- **Reason:** Simplest reviewable form. Production would use a data catalog or dbt docs.
+- **Consequences:** It must be maintained by hand. Wrong entries produce confidently wrong SQL.
+
+## D-012: Dynamic few-shot with two always-on demonstrations; every example SQL is executed in a test
+- **Date:** 2026-12-20
+- **Decision:** 3 most similar examples + the clarification demo + the decline demo (5 total). Every example must run and return rows.
+- **Reason:** Models only show behaviours they have seen. The execution test caught an example that returned zero rows.
+- **Consequences:** Examples must stay out of the Phase 5 golden set to avoid leakage.
+
+## D-013: Relative dates anchored on the data's latest date; `now()` forbidden in the prompt
+- **Date:** 2026-12-20
+- **Decision:** `data_as_of` is computed at startup (`max(opened_at)`) and stated in the prompt.
+- **Reason:** The dataset is frozen; the wall clock would give wrong windows.
+- **Consequences:** Phase 3's date-range sanity check should use the same anchor.
+
+## D-014: Explicit Ollama `num_ctx` (8192)
+- **Date:** 2026-12-20
+- **Decision:** Pass `num_ctx` on every Ollama call, configurable via `LLM_NUM_CTX`.
+- **Reason:** Ollama's default window is small and it silently truncates the front of long prompts, which is where the schema sits.
+- **Consequences:** Higher VRAM use for the KV cache on a 6 GB GPU. Prompts are currently 1,400-1,900 est. tokens.
+
+## D-015: Project renamed to SQLIntellect
+- **Date:** 2026-12-20
+- **Decision:** Python package `sqlintellect`, DB roles `sqlintellect_admin`/`sqlintellect_ro`, container `sqlintellect-postgres`. The database volume was recreated and re-seeded.
+- **Reason:** The GitHub repository is named SQLIntellect.

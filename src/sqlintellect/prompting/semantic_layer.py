@@ -46,7 +46,7 @@ COLUMN_DESCRIPTIONS = {
 }
 
 # Never show example values for these (personal data, or all-unique free text).
-NO_SAMPLES = {("users", "full_name"), ("users", "email"), ("incidents", "short_description"),
+NO_SAMPLES = {("assignment_groups", "description"), ("users", "full_name"), ("users", "email"), ("incidents", "short_description"),
               ("incidents", "number"), ("requests", "number"), ("changes", "number"),
               ("configuration_items", "name")}
 

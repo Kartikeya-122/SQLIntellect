@@ -38,8 +38,8 @@ def introspect(engine: Engine) -> SchemaInfo:
         for c in insp.get_columns(name):
             samples: list[str] = []
             is_text = str(c["type"]).upper().startswith(("TEXT", "VARCHAR"))
-            if (is_text or str(c["type"]).upper().startswith("BOOLEAN")) \
-                    and (name, c["name"]) not in sl.NO_SAMPLES and c["name"] not in pk:
+            # Booleans are self-explanatory (true/false); only free-text columns benefit from samples.
+            if is_text and (name, c["name"]) not in sl.NO_SAMPLES and c["name"] not in pk:
                 samples = _sample_values(engine, name, c["name"])
             cols.append(ColumnInfo(
                 name=c["name"], type=str(c["type"]), nullable=bool(c["nullable"]),

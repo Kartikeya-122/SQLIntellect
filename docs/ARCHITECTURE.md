@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Status after **Phase 0**: only the foundations below exist. Boxes marked *(planned)* are not built yet.
+Updated as the system grows. Status after **Phase 1**: foundations plus the prompt engine exist; guardrails, execution and verification do not. Boxes marked *(planned)* are not built yet.
 
 ## Components today
 
@@ -18,7 +18,26 @@ flowchart LR
   PY -- "sqlintellect_ro: SELECT only" --> PG
 ```
 
-## Target request flow *(planned, Phases 1-4)*
+## Prompt engine (built in Phase 1)
+
+```mermaid
+flowchart TD
+  Q[Question] --> E[Embed question]
+  E --> T[Top-3 tables by cosine similarity]
+  Q --> G[Glossary + entity-value matching]
+  G --> F[Forced tables]
+  T --> U[Union]
+  F --> U
+  U --> B[FK bridging: add tables on join paths]
+  B --> BUD[Token budget: drop extra examples, then low-rank tables]
+  Q --> EX[Pick 3 similar examples + clarify demo + decline demo]
+  EX --> BUD
+  BUD --> P[Prompt: rules, date, schema, joins, definitions, examples, question]
+  P --> LLM[LLM -> SQLDraft]
+  LLM --> D[SQL draft / clarification / decline - UNTRUSTED]
+```
+
+## Target request flow *(Phases 2-4 planned; prompt step exists)*
 
 ```mermaid
 flowchart TD
