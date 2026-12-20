@@ -12,7 +12,6 @@ Predictions are saved after every case, so an interrupted run loses nothing.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import logging
 import time
@@ -20,6 +19,7 @@ from pathlib import Path
 
 from sqlintellect.config import get_settings
 from sqlintellect.db import readonly_engine
+from sqlintellect.evals.metrics import file_sha256
 from sqlintellect.evals.compare import encode_rows
 from sqlintellect.llm import make_client
 from sqlintellect.pipeline import QueryService
@@ -52,7 +52,7 @@ def main() -> None:
     out = ROOT / "evals/results" / f"phase5_generation_{args.tag}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     doc = {"meta": {"model": s.llm_model, "verify_model": vm or s.llm_model, "verify": not args.no_verify,
-                    "golden_sha256": hashlib.sha256(GOLD.read_bytes()).hexdigest(), "data_seed": 42},
+                    "golden_sha256": file_sha256(GOLD), "data_seed": 42},
            "records": {}}
     if args.resume and out.exists():
         doc = json.loads(out.read_text())

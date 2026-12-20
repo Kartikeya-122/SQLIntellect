@@ -133,5 +133,22 @@ The UI and any script reach the data only through `POST /v1/query`. History and 
 | `POST /v1/history/{id}/feedback` | Correct / incorrect, optional corrected SQL; starts `pending` |
 | `GET /health` | Liveness (no auth) |
 
+## Evaluation (built in Phase 5)
+
+```mermaid
+flowchart LR
+    G[evals/golden_set.json<br/>76 cases] -->|human approves<br/>hash stored| A[golden_set.approval.json]
+    G --> R[run_eval.py<br/>real pipeline + verifier]
+    R --> P[(phase5_generation_*.json<br/>predictions only)]
+    G --> S[eval_report.py]
+    P --> S
+    S -->|re-executes reference SQL<br/>compare.py| T[docs/EVAL_RESULTS.md]
+    AT[guardrail_attacks.json<br/>58 attacks + 67 legit] --> EG[eval_guardrails.py] --> GR[(phase5_guardrails_*.json)] --> S
+    PW[planted_wrong_heldout.json<br/>34 wrong queries] --> EH[eval_hallucination.py] --> HR[(phase5_hallucination_*.json)] --> S
+    A -. status stamp .-> S
+```
+
+Runners only **record** what the system did; the scorer re-executes the reference SQL and compares, so a corrected case never forces a new model run. The grader is separate code from the verifier it grades.
+
 ## Data model
 See the ER diagram in [phase-00, Step 5](learning/phase-00-setup-and-database.md#step-5-designing-the-itsm-schema).

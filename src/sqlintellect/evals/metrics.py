@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+from pathlib import Path
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -25,3 +27,9 @@ def pct(k: int, n: int) -> str:
         return "n/a (0 cases)"
     lo, hi = wilson(k, n)
     return f"{k}/{n} = {100*k/n:.1f}% (95% CI {100*lo:.1f}-{100*hi:.1f})"
+
+
+def file_sha256(path: Path) -> str:
+    """Hash of a file's content with CRLF folded to LF, so the same file hashes the same on
+    Windows and Linux (git rewrites line endings on checkout; the approval must survive that)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()

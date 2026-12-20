@@ -66,3 +66,11 @@ def test_encode_decode_keeps_types():
     back = decode_rows(json.loads(json.dumps(encode_rows(rows))))
     assert back[0][0] == 1.5 and back[0][1] == rows[0][1] and back[0][2] == rows[0][2] and back[0][3:] == ["x", None]
     assert results_match(back, rows)
+
+
+def test_file_hash_ignores_line_ending_style(tmp_path):
+    from sqlintellect.evals.metrics import file_sha256
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.write_bytes(b"x\r\ny\r\n")
+    b.write_bytes(b"x\ny\n")
+    assert file_sha256(a) == file_sha256(b)

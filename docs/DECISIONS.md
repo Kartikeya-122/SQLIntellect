@@ -230,3 +230,34 @@ One entry per decision. Newest last.
 - **Decision:** `ui/client.py` wraps the HTTP API; the page imports no pipeline code.
 - **Reason:** One door into the system; the UI can run elsewhere.
 - **Consequences:** Button callbacks must read widget values from `st.session_state` at click time. `args=` values are bound when the page is drawn, which silently re-ran the original SQL in the first version (found by `tests/test_ui.py`).
+
+
+## D-038: Execution accuracy is the headline; exact match is shown only to contrast
+- **Date:** 2026-12-20
+- **Decision:** An answer is correct if its result matches the reference result (`evals/compare.py`: bag of rows, column order and names ignored, ordered only when the reference is, numbers within 0.05 or 0.1%). Two variants are reported side by side: **strict** (same columns) and **lenient** (extra columns allowed).
+- **Reason:** Run B scored 43/60 on execution accuracy and 1/60 on exact match; the SQL text is not what a user cares about. Strict is the standard definition; lenient reflects that a correct answer plus a helpful count column is not an error.
+- **Consequences:** The rounding tolerance and the lenient rule were set **after seeing run A**; the report says so. A wrong query that returns the same rows on this one database counts as correct (no multi-instance test-suite check yet).
+
+## D-039: The golden set needs human approval, enforced by a content hash
+- **Date:** 2026-12-20
+- **Decision:** `scripts/review_golden.py approve` stores the SHA-256 of `evals/golden_set.json` (line endings normalised). `eval_report.py` stamps results DRAFT unless the stored hash matches the file.
+- **Reason:** An answer key written by an AI can be wrong in the way a model is wrong; the spec requires the owner to approve it. Editing a case silently un-approves the set.
+- **Consequences:** Until approval, no figure in `docs/EVAL_RESULTS.md` should be quoted as a result.
+
+## D-040: The grader is separate from the system being graded
+- **Date:** 2026-12-20
+- **Decision:** The eval comparator does not reuse the verifier's `compare_results`; guardrail attacks are judged by outcome (`status != ok`, database unchanged), not by the validator's own opinion.
+- **Reason:** The verifier is one of the things we measure; a shared blind spot would be invisible.
+- **Consequences:** Two comparators to maintain. The grader itself has tests and was wrong three times in this phase (stringified decimals, rounding, extra columns), all fixed and disclosed.
+
+## D-041: Held-out discipline: do not tune on the evaluation set
+- **Date:** 2026-12-20
+- **Decision:** After writing the 34 planted wrong queries and the golden set, no verifier or prompt code was changed in response to their results. Weaknesses found are recorded as findings.
+- **Reason:** Phase 3 numbers were development numbers (tuned on 12 cases). Fixing what the eval reveals and re-quoting the score would turn the test set into a training set.
+- **Consequences:** The eval exposes problems that remain unfixed (D-042). A fix needs a fresh held-out set to be measured honestly.
+
+## D-042: Known weakness left unfixed on purpose: invented non-time filters
+- **Date:** 2026-12-20
+- **Decision:** Record, do not patch. The model added an unrequested `active = true` filter on G07, G19 and G32; the verifier rated two of them HIGH (0.82). The grounding check covers invented time windows and values, not other filters.
+- **Reason:** See D-041. This is the most useful concrete lead for a Phase 3 follow-up.
+- **Consequences:** Listed as T-015 in the threat model.

@@ -13,12 +13,12 @@ cap the pipeline enforces, single NULL answers, and ties at the cut-off of a top
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import json
 import sys
 from pathlib import Path
 
 from sqlintellect.db import readonly_engine
+from sqlintellect.evals.metrics import file_sha256
 from sqlintellect.guardrails.sandbox import execute
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +28,7 @@ REVIEW = ROOT / "evals/golden_set_review.md"
 
 
 def file_hash() -> str:
-    return hashlib.sha256(GOLD.read_bytes()).hexdigest()
+    return file_sha256(GOLD)
 
 
 def tie_warning(engine, sql: str, rows: list) -> str:

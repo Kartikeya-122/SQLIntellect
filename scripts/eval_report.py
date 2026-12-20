@@ -11,7 +11,6 @@ DRAFT and must not be quoted as a result.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -19,6 +18,7 @@ from pathlib import Path
 import sqlglot
 
 from sqlintellect.db import readonly_engine
+from sqlintellect.evals.metrics import file_sha256
 from sqlintellect.evals.compare import decode_rows, results_match, results_match_lenient
 from sqlintellect.evals.metrics import pct
 from sqlintellect.guardrails.sandbox import execute
@@ -49,7 +49,7 @@ def auroc(pos: list[float], neg: list[float]) -> float | None:
 
 def approval_state() -> str:
     ap = ROOT / "evals/golden_set.approval.json"
-    h = hashlib.sha256(GOLD.read_bytes()).hexdigest()
+    h = file_sha256(GOLD)
     if not ap.exists():
         return "DRAFT: golden set NOT yet approved by a human"
     a = json.loads(ap.read_text())
@@ -76,7 +76,8 @@ def main() -> None:
           f"Model `{gen['meta']['model']}`, verifier model `{gen['meta']['verify_model']}`, seed data 42. "
           f"Generation run `{args.gen}`, {len(gen['records'])} cases. Golden set hash at run time "
           f"`{gen['meta']['golden_sha256'][:12]}`"
-          + ("" if gen["meta"]["golden_sha256"] == hashlib.sha256(GOLD.read_bytes()).hexdigest()
+          # Runs A and B stored a raw-bytes hash (before the line-ending-proof hash existed); accept either.
+          + ("" if gen["meta"]["golden_sha256"] in (file_sha256(GOLD), __import__("hashlib").sha256(GOLD.read_bytes()).hexdigest())
              else " (**differs from current file**; scores below use the CURRENT reference SQL)") + ".\n"]
 
     # ---- score every case ------------------------------------------------------------
