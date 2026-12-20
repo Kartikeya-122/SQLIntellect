@@ -38,7 +38,8 @@ class QueryService:
         self.verifier = Verifier(llm, self.prompt_engine.schema, verify or VerifyConfig(), verify_llm,
                                  self.prompt_engine.max_prompt_tokens)
 
-    def ask(self, question: str) -> QueryResult:
+    def ask(self, question: str, verify: bool | None = None) -> QueryResult:
+        """`verify=None` follows the service config; False skips the extra LLM calls (fast, no confidence)."""
         try:
             built, draft = self.prompt_engine.generate(question)
         except LLMError as err:
@@ -50,7 +51,7 @@ class QueryService:
         if not draft.sql.strip():
             return QueryResult(status="cannot_answer", **base)
         result = self._guarded_run(draft.sql, source="llm").model_copy(update=base)
-        if result.status == "ok" and self.verifier.cfg.enabled:
+        if result.status == "ok" and (self.verifier.cfg.enabled if verify is None else verify):
             report = self.verifier.verify(question, built, result, self._guarded_run, draft.confidence)
             result = result.model_copy(update={"confidence": report})
         return result

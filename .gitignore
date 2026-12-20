@@ -8,6 +8,7 @@ htmlcov/
 *.egg-info/
 logs/
 data/*.csv
+data/*.db
 .idea/
 .vscode/
 

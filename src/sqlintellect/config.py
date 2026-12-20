@@ -41,6 +41,15 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # --- API (Phase 4) ---
+    # History and feedback live in a SEPARATE local SQLite file, never in the ITSM database:
+    # the app's DB role is read-only by design, and answer rows (possible PII) are not stored.
+    history_db_path: str = "data/history.db"
+    api_key: SecretStr | None = None          # empty/unset = no auth (fine on localhost only)
+    api_rate_limit_per_minute: int = 20       # per client; each question costs ~4 LLM calls
+    api_max_concurrent_queries: int = 2       # the local GPU serialises anyway; this bounds the queue
+    api_base_url: str = "http://localhost:8000"   # where the Streamlit UI finds the API
+
     def _url(self, user: str, password: SecretStr) -> URL:
         # URL.create escapes special characters in passwords for us; string
         # concatenation of a connection URL is a classic source of bugs.
