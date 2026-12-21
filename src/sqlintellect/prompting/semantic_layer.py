@@ -22,6 +22,7 @@ TABLE_DESCRIPTIONS = {
     "request_items": "Line items of a request: which catalog item and how many.",
     "catalog_items": "The service catalog: things that can be requested, with typical fulfilment time.",
     "changes": "Planned modifications to infrastructure, with type (standard/normal/emergency), risk and outcome.",
+    "hr_cases": "HR service cases raised by employees (relocation, payroll queries...). Only NON-confidential cases are visible to this assistant.",
 }
 
 COLUMN_DESCRIPTIONS = {
@@ -43,11 +44,12 @@ COLUMN_DESCRIPTIONS = {
     ("changes", "change_type"): "standard (pre-approved), normal, emergency.",
     ("configuration_items", "environment"): "production, staging, development; can be NULL.",
     ("request_items", "quantity"): "Number of units ordered for this line.",
+    ("hr_cases", "case_type"): "Kind of HR case.",
 }
 
 # Never show example values for these (personal data, or all-unique free text).
 NO_SAMPLES = {("assignment_groups", "description"), ("users", "full_name"), ("users", "email"), ("incidents", "short_description"),
-              ("incidents", "number"), ("requests", "number"), ("changes", "number"),
+              ("incidents", "number"), ("requests", "number"), ("changes", "number"), ("hr_cases", "summary"),
               ("configuration_items", "name")}
 
 # Tables whose 'name' column is not a lookup list of business entities.

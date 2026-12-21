@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from sqlintellect.guardrails.policy import AccessPolicy
+
 # Functions we explicitly name as dangerous. The allowlist below already blocks them
 # (they are not on it); this list exists so the log says WHY in plain words, and so
 # they stay blocked even if someone switches the allowlist off.
@@ -65,3 +67,4 @@ class GuardrailConfig(BaseModel):
     blocked_functions: set[str] = Field(default_factory=lambda: set(DANGEROUS_FUNCTIONS))
     max_explain_cost: float = 50_000.0  # planner cost units; calibrated in docs/learning/phase-02
     statement_timeout_ms: int = 5_000
+    access_policy: AccessPolicy = Field(default_factory=AccessPolicy)  # Phase 6: column/table/row rules

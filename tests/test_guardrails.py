@@ -228,7 +228,8 @@ def test_dangerous_functions_stay_blocked_without_allowlist():
 
 def test_limits_are_configurable():
     v = Validator(GuardrailConfig(allowed_tables=TABLES, default_limit=7, max_joins=0))
-    assert v.validate("SELECT * FROM users").sql_out.endswith("LIMIT 7")
+    # (was SELECT * FROM users: since Phase 6 that is refused on purpose, users has a restricted column)
+    assert v.validate("SELECT * FROM incidents").sql_out.endswith("LIMIT 7")
     assert not v.validate("SELECT 1 FROM users u JOIN incidents i ON i.caller_id = u.id").allowed
 
 

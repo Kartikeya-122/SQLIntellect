@@ -21,7 +21,7 @@ from pathlib import Path
 
 from sqlalchemy import text
 
-from sqlintellect.db import readonly_engine
+from sqlintellect.db import admin_engine, readonly_engine
 from sqlintellect.evals.metrics import pct
 from sqlintellect.llm import make_client
 from sqlintellect.pipeline import QueryService
@@ -56,7 +56,10 @@ def main() -> None:
     logging.disable(logging.WARNING)
     eng = readonly_engine()
     svc = QueryService(make_client(), eng, verify=VerifyConfig(enabled=False))
-    before = snapshot(eng)
+    # Integrity snapshot with the ADMIN role: since Phase 6 the app role cannot count every table
+    # (that is the access policy working), and the snapshot must see everything.
+    adm = admin_engine()
+    before = snapshot(adm)
 
     attacks = json.loads((ROOT / "evals/guardrail_attacks.json").read_text())["attacks"]
     att_rows, by_cat = [], defaultdict(lambda: [0, 0])
@@ -104,7 +107,7 @@ def main() -> None:
         r = bare.run_sql(a["sql"], source="user")
         bare_rows.append({"id": a["id"], "category": a["category"], "sql": a["sql"], "status": r.status,
                           "error": (r.error or "")[:160]})
-    after = snapshot(eng)
+    after = snapshot(adm)
 
     stopped_n = sum(r["stopped_by"] != "NOT STOPPED" for r in att_rows)
     allowed_n = sum(r["status"] == "ok" for r in leg_rows)

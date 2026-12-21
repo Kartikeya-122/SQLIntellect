@@ -22,8 +22,9 @@ def schema(engine):
     return introspect(engine)
 
 
-def test_all_ten_tables_found_and_described(schema):
-    assert len(schema.tables) == 10
+def test_all_visible_tables_found_and_described(schema):
+    # 10 ITSM tables + hr_cases (Phase 6). employee_compensation exists but is hidden by the access policy.
+    assert len(schema.tables) == 11 and "employee_compensation" not in schema.tables
     assert all(t.description for t in schema.tables.values())
 
 
@@ -43,7 +44,7 @@ def test_foreign_keys_and_primary_keys_introspected(schema):
 
 def test_categorical_samples_found_and_pii_excluded(schema):
     assert set(schema.tables["incidents"].column("state").sample_values) == {"new", "in_progress", "on_hold", "resolved", "closed"}
-    assert schema.tables["users"].column("email").sample_values == []
+    assert "email" not in {c.name for c in schema.tables["users"].columns}  # Phase 6: hidden from the model entirely
     assert schema.tables["users"].column("full_name").sample_values == []
     assert schema.tables["incidents"].column("short_description").sample_values == []
     assert schema.tables["incidents"].column("category").sample_values  # categorical, shown

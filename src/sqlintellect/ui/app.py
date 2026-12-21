@@ -15,6 +15,7 @@ import os
 import streamlit as st
 
 from sqlintellect.ui.client import APIClient, APIError
+from sqlintellect.ui.safe_text import md_escape as esc  # every string the page did not write itself
 
 BAND = {"high": ("🟢", "High"), "medium": ("🟡", "Medium"), "low": ("🔴", "Low"), "unverified": ("⚪", "Unverified")}
 SEVERITY_ICON = {"critical": "🔴", "major": "🟠", "minor": "🟡", "info": "⚪"}
@@ -42,7 +43,7 @@ def run_query(**kw) -> None:
         st.session_state.flash = ""
     except APIError as err:
         st.session_state.error = {429: "Slow down: too many questions. ", 503: "The server is busy. ",
-                                  502: "The language model did not respond. "}.get(err.status, "") + err.detail
+                                  502: "The language model did not respond. "}.get(err.status, "") + esc(err.detail)
 
 
 def ask_clicked() -> None:
@@ -70,7 +71,7 @@ def send_feedback(result_id: int, verdict: str, with_correction: bool = False) -
         api().feedback(result_id, verdict, corrected_sql)
         st.session_state.flash = "Thanks. Recorded for review; nothing changes until a human approves it."
     except APIError as err:
-        st.session_state.flash = f"Feedback not accepted: {err.detail}"
+        st.session_state.flash = f"Feedback not accepted: {esc(err.detail)}"
 
 
 # ---------------------------------------------------------------- rendering
@@ -86,17 +87,17 @@ def render_confidence(c: dict) -> None:
     findings = sorted((f for s in c["signals"] for f in s["findings"] if f["severity"] != "info"),
                       key=lambda f: SEVERITY_ORDER[f["severity"]])
     for f in findings:
-        st.markdown(f"{SEVERITY_ICON[f['severity']]} **{f['code']}**: {f['message']}")
+        st.markdown(f"{SEVERITY_ICON[f['severity']]} **{f['code']}**: {esc(f['message'])}")
     with st.expander("Breakdown by check"):
         for s in c["signals"]:
             if not s["applicable"] or s["score"] is None:
-                st.markdown(f"**{s['name']}**: not applicable. {s['summary']}")
+                st.markdown(f"**{s['name']}**: not applicable. {esc(s['summary'])}")
             else:
                 st.progress(min(max(s["score"], 0.0), 1.0),
                             text=f"{s['name']}: {s['score']:.2f} (weight {s['weight']:.2f}, {s['elapsed_ms']:.0f} ms)")
-                st.caption(s["summary"])
+                st.caption(esc(s["summary"]))
             if s["name"] == "back_translation" and s["evidence"].get("back_translated_question"):
-                st.caption(f"The SQL, translated back to English: “{s['evidence']['back_translated_question']}”")
+                st.caption(f"The SQL, translated back to English: “{esc(s['evidence']['back_translated_question'])}”")
             if s["name"] == "agreement" and s["evidence"].get("alternative_sql"):
                 st.caption("An independent second attempt wrote:")
                 st.code(s["evidence"]["alternative_sql"], language="sql")
@@ -109,9 +110,9 @@ def render_guardrails(v: dict | None) -> None:
     if failed:
         st.error("**Blocked by guardrails**")
         for r in failed:
-            st.markdown(f"- `{r['rule']}`: {r['reason']}")
+            st.markdown(f"- `{r['rule']}`: {esc(r['reason'])}")
     for note in v["notes"]:
-        st.info(f"Guardrail rewrite: {note}")
+        st.info(f"Guardrail rewrite: {esc(note)}")
     with st.expander("All guardrail checks"):
         st.markdown("\n".join(f"- {'✅' if r['passed'] else '❌'} `{r['rule']}`" for r in v["results"]))
         if v.get("explain_cost") is not None:
@@ -121,25 +122,25 @@ def render_guardrails(v: dict | None) -> None:
 def render_result(r: dict) -> None:
     status = r["status"]
     if status == "clarification":
-        st.info(f"**I need to know what you mean.** {r['clarifying_question']}")
+        st.info(f"**I need to know what you mean.** {esc(r['clarifying_question'])}")
         for i in r["interpretations"]:
-            st.button(i, key=f"interp_{r['id']}_{i}", on_click=pick_interpretation, args=(i,))
+            st.button(esc(i), key=f"interp_{r['id']}_{i}", on_click=pick_interpretation, args=(i,))
         return
     if status == "cannot_answer":
-        st.warning("The database can't answer that question. " + (r["explanation"] or ""))
+        st.warning("The database can't answer that question. " + esc(r["explanation"]))
         return
 
     if r["source"] == "user":
         st.caption("Ran your edited SQL through the same guardrails as model-written SQL.")
     if r["explanation"] and status == "ok":
-        st.markdown(f"**{r['explanation']}**")
+        st.markdown(f"**{esc(r['explanation'])}**")
 
     if status == "ok" and r["execution"]:
         ex = r["execution"]
         st.dataframe({c: [row[i] for row in ex["rows"]] for i, c in enumerate(ex["columns"])}, width="stretch")
         st.caption(f"{ex['row_count']} row(s){' (truncated)' if ex['truncated'] else ''}, {ex['elapsed_ms']} ms")
     if r["error"]:
-        st.error(r["error"])
+        st.error(esc(r["error"]))
     render_guardrails(r["validation"])
     if r.get("confidence"):
         render_confidence(r["confidence"])
@@ -170,13 +171,13 @@ def render_result(r: dict) -> None:
 def render_history_item(h: dict) -> None:
     icon, label = BAND.get(h["band"] or "unverified")
     st.subheader(f"History #{h['id']}")
-    st.markdown(f"**{h['question'] or '(edited SQL)'}**  \nstatus `{h['status']}` · {icon} {label}"
+    st.markdown(f"**{esc(h['question']) or '(edited SQL)'}**  \nstatus `{h['status']}` · {icon} {label}"
                 f"{'' if h['confidence'] is None else f' ({h['confidence']:.2f})'} · feedback: {h['feedback'] or 'none'}")
     if h["sql"]:
         st.code(h["sql"], language="sql")
         st.button("Re-run this SQL", key=f"rerun_{h['id']}", on_click=run_edited, args=(h["id"], h["sql"]))
     for f in h["findings"]:
-        st.markdown(f"{SEVERITY_ICON[f['severity']]} **{f['code']}**: {f['message']}")
+        st.markdown(f"{SEVERITY_ICON[f['severity']]} **{f['code']}**: {esc(f['message'])}")
     st.caption("Result rows are not stored; re-running shows them again.")
 
 
@@ -200,18 +201,18 @@ with st.sidebar:
         items = api().history()
     except APIError as err:
         items = []
-        st.error(err.detail)
+        st.error(esc(err.detail))
     st.session_state["_history"] = {h["id"]: h for h in items}
     for h in items:
         icon = BAND.get(h["band"] or "unverified")[0]
-        label = f"{icon} #{h['id']} {(h['question'] or 'edited SQL')[:34]}"
+        label = f"{icon} #{h['id']} {esc((h['question'] or 'edited SQL')[:34])}"
         st.button(label, key=f"hist_{h['id']}", on_click=select_history, args=(h["id"],), width="stretch")
     with st.expander("Tables you can ask about"):
         try:
             for t in api().schema()["tables"]:
-                st.markdown(f"**{t['name']}**: {t['description']}")
+                st.markdown(f"**{esc(t['name'])}**: {esc(t['description'])}")
         except APIError as err:
-            st.error(err.detail)
+            st.error(esc(err.detail))
 
 st.text_input("Your question", key="question", placeholder="How many open incidents does each team have?")
 c1, c2 = st.columns([1, 5])

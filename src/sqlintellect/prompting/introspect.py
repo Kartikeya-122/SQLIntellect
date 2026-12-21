@@ -10,7 +10,9 @@ import logging
 
 from sqlalchemy import Engine, inspect, text
 
+from sqlintellect.guardrails.policy import DEFAULT_POLICY, AccessPolicy
 from sqlintellect.prompting import semantic_layer as sl
+from sqlintellect.prompting.sanitize import safe_values
 from sqlintellect.prompting.models import ColumnInfo, ForeignKey, SchemaInfo, TableInfo
 
 log = logging.getLogger(__name__)
@@ -26,16 +28,24 @@ def _sample_values(engine: Engine, table: str, column: str) -> list[str]:
     sql = f"SELECT DISTINCT {q(column)} FROM {q(table)} WHERE {q(column)} IS NOT NULL LIMIT :n"  # noqa: S608
     with engine.connect() as conn:
         vals = [str(v) for (v,) in conn.execute(text(sql), {"n": MAX_DISTINCT_FOR_SAMPLES + 1})]
-    return sorted(vals) if len(vals) <= MAX_DISTINCT_FOR_SAMPLES else []
+    if len(vals) > MAX_DISTINCT_FOR_SAMPLES:
+        return []
+    return sorted(safe_values(vals, f"{table}.{column}"))
 
 
-def introspect(engine: Engine) -> SchemaInfo:
+def introspect(engine: Engine, policy: AccessPolicy = DEFAULT_POLICY) -> SchemaInfo:
+    """The schema AS THE MODEL MAY SEE IT: denied tables and columns are left out entirely
+    (the model cannot misuse what it is never shown), and every copied value is sanitised."""
     insp = inspect(engine)
     tables: dict[str, TableInfo] = {}
     for name in sorted(insp.get_table_names()):
+        if name in policy.denied_tables:
+            continue
         pk = set(insp.get_pk_constraint(name)["constrained_columns"])
         cols = []
         for c in insp.get_columns(name):
+            if policy.column_denied(name, c["name"]):
+                continue
             samples: list[str] = []
             is_text = str(c["type"]).upper().startswith(("TEXT", "VARCHAR"))
             # Booleans are self-explanatory (true/false); only free-text columns benefit from samples.
@@ -47,7 +57,8 @@ def introspect(engine: Engine) -> SchemaInfo:
                 description=sl.COLUMN_DESCRIPTIONS.get((name, c["name"]), ""),
             ))
         fks = [ForeignKey(column=fk["constrained_columns"][0], ref_table=fk["referred_table"],
-                          ref_column=fk["referred_columns"][0]) for fk in insp.get_foreign_keys(name)]
+                          ref_column=fk["referred_columns"][0]) for fk in insp.get_foreign_keys(name)
+               if fk["referred_table"] not in policy.denied_tables]
         tables[name] = TableInfo(name=name, description=sl.TABLE_DESCRIPTIONS.get(name, ""),
                                  columns=cols, foreign_keys=fks)
         if name not in sl.TABLE_DESCRIPTIONS:
@@ -60,7 +71,8 @@ def introspect(engine: Engine) -> SchemaInfo:
             with engine.connect() as conn:
                 n = conn.execute(text(f"SELECT count(*) FROM {q(name)}")).scalar()  # noqa: S608
                 if n <= MAX_LOOKUP_ROWS and name not in sl.NO_LOOKUP:
-                    lookups[name] = [r for (r,) in conn.execute(text(f"SELECT name FROM {q(name)}"))]  # noqa: S608
+                    names = [r for (r,) in conn.execute(text(f"SELECT name FROM {q(name)}"))]  # noqa: S608
+                    lookups[name] = safe_values(names, f"{name}.name (lookup)")
 
     with engine.connect() as conn:
         start, as_of = conn.execute(text("SELECT min(opened_at)::date, max(opened_at)::date FROM incidents")).one()

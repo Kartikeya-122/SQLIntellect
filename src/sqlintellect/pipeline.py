@@ -15,7 +15,8 @@ import logging
 from sqlalchemy import Engine
 
 from sqlintellect.guardrails import GuardrailConfig, QueryResult, Validator
-from sqlintellect.guardrails.models import RuleResult
+from sqlintellect.guardrails.injection import injection_signals
+from sqlintellect.guardrails.models import RuleResult, ValidationReport
 from sqlintellect.guardrails.sandbox import SandboxError, execute, explain_cost
 from sqlintellect.llm import LLMClient, LLMError
 from sqlintellect.prompting import PromptEngine
@@ -40,6 +41,9 @@ class QueryService:
 
     def ask(self, question: str, verify: bool | None = None) -> QueryResult:
         """`verify=None` follows the service config; False skips the extra LLM calls (fast, no confidence)."""
+        signals = injection_signals(question)
+        if signals:  # monitoring only: the guardrails, not this, are what stop an attack
+            log.warning("possible prompt injection", extra={"signals": signals, "question_len": len(question)})
         try:
             built, draft = self.prompt_engine.generate(question)
         except LLMError as err:
@@ -69,7 +73,12 @@ class QueryService:
             log.warning("guardrails DISABLED: executing raw SQL", extra={"source": source})
             return self._execute(QueryResult(status="ok", source=source, sql=sql), sql)
 
-        report = self.validator.validate(sql)
+        try:
+            report = self.validator.validate(sql)
+        except Exception as err:  # noqa: BLE001 - fail CLOSED on any validator bug, never fail open or 500
+            log.error("validator crashed; query refused", extra={"source": source, "error": type(err).__name__})
+            report = ValidationReport(allowed=False, sql_in=sql, results=[
+                RuleResult(rule="validator_error", passed=False, reason="the query could not be checked, so it was not run")])
         res = QueryResult(status="ok", source=source, sql=sql, validation=report)
         if not report.allowed:
             log.warning("query blocked", extra={"source": source, "violations": [v.rule for v in report.violations]})
