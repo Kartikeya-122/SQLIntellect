@@ -53,7 +53,7 @@ All local (qwen2.5:7b on a 6 GB laptop GPU), synthetic data, small samples. Conf
 | Tests | 539 passing, 129 of them red-team regression tests | `uv run pytest -m ""` |
 | Latency | median 13.2 s per answered question with verification | `docs/EVAL_RESULTS.md` |
 
-The golden set (the answer key) has **not** been approved by a human reviewer yet, so the accuracy figures are stamped DRAFT.
+The golden set (the answer key) was approved by its owner on 2026-12-21. It is a single reviewer's approval of an answer key drafted with AI help, so a second reviewer would still add confidence.
 
 ## Security findings
 
@@ -78,7 +78,7 @@ My own test harness had three bugs; they are disclosed and the affected runs wer
 
 ## What I would do next
 
-1. Get the golden set approved by a second person, then re-run everything.
+1. Get the golden set reviewed by a second person, then re-run everything.
 2. Put catalog access behind a separate introspection role to close the metadata gap at the database layer.
 3. Replace the column denylist with a column allowlist generated from data-catalog tags.
 4. Fix the most common model failure the eval found (invented filters such as `active = true`), measured on a *fresh* held-out set so the score stays honest.

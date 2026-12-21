@@ -11,11 +11,11 @@ A natural-language interface to an IT service management (ITSM) database, built 
 
 In plain words: across 128 attack cases, none changed data and, after hardening, none returned restricted data. I do **not** claim "zero unsafe queries executed": one red-team query (`TABLESAMPLE`) did run, and the 58-attack set is a list I wrote, so it shows the absence of those attacks, not of vulnerabilities. Before hardening, salaries, emails and confidential HR cases could be read by asking plain questions; the findings, fixes and remaining risks are in [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md).
 
-**Accuracy (honest version):** 43/60 answerable questions correct on a local 7B model (72% strict, 95% CI 59-82; a repeat run after hardening gave 44/60), and the verifier flags most but not all wrong answers. See Results below. The golden set is not yet human-approved, so these figures are marked DRAFT.
+**Accuracy (honest version):** 43/60 answerable questions correct on a local 7B model (72% strict, 95% CI 59-82; a repeat run after hardening gave 44/60), and the verifier flags most but not all wrong answers. See Results below. The golden set was approved by the project owner on 2026-12-21; note it is still an answer key written with AI help and reviewed by one person.
 
 **Read next:** [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (the story in 5 minutes), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (4-minute demo), [docs/learning/INTERVIEW_MASTER.md](docs/learning/INTERVIEW_MASTER.md).
 
-**Status:** Phases 0-7 complete (Phase 5's golden set awaits the owner's approval, so its numbers are marked DRAFT): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it, and a red-team assessment attacked it, hardened it and re-tested it (see Results below and [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md)). Phase 7 added the case study, demo script and interview guide. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
+**Status:** Phases 0-7 complete (the Phase 5 golden set was approved on 2026-12-21): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it, and a red-team assessment attacked it, hardened it and re-tested it (see Results below and [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md)). Phase 7 added the case study, demo script and interview guide. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
 
 ## Prerequisites
 - Windows/macOS/Linux, Docker, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com) with `qwen2.5:7b` and `nomic-embed-text` pulled.
@@ -73,7 +73,7 @@ The first question after starting the API is slow (it loads the models and embed
 
 `ask.py` now prints a `CONFIDENCE` block: the composite score, its band, which finding capped it, and each signal's score, weight, latency and findings. Measured on qwen2.5:7b with the model already loaded: 15-24 s per question with verification on (three questions). The deterministic checks take under 1 ms; back-translation takes about 2 s and agreement 6-10 s. `--no-verify` skips the extra LLM calls.
 
-## Results (Phase 5, draft until the golden set is approved)
+## Results (Phase 5)
 Full tables, every miss, and how to re-run: [docs/EVAL_RESULTS.md](docs/EVAL_RESULTS.md); the story and its caveats: [docs/learning/phase-05-evaluation.md](docs/learning/phase-05-evaluation.md). Local qwen2.5:7b, synthetic data, one run plus one repeat, small n.
 
 | Metric | Result |

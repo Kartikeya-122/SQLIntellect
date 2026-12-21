@@ -79,4 +79,4 @@ uv run pytest -m "" tests/test_redteam.py -q                                    
 ## Notes for recording
 - Do not show `.env` or passwords. Do not show the repo's git config.
 - If a model answer differs from the rehearsal (the model is sampled), say so; do not re-record until it matches by luck.
-- The golden-set figures are DRAFT until approved; if you quote accuracy, say "43 of 60 on my own answer key, not yet reviewed by a second person".
+- The golden set is approved by its owner but reviewed by one person; if you quote accuracy, say "43 of 60 on my own reviewed answer key".
