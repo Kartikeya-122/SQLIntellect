@@ -303,3 +303,9 @@ One entry per decision. Newest last.
 - **Decision:** The before-run executed from a git worktree of the committed Phase 5 code. Attacks are graded by `evals/redteam.py` with admin-loaded secrets and a row-level oracle. Runs where the grader was found buggy are repeated in full, not patched. All untrusted text in the UI passes `ui/safe_text.md_escape`.
 - **Reason:** A baseline polluted by work in progress, or a grader that trusts the validator, would make the comparison meaningless. F-06 showed that model text reaching `st.markdown` could render an attacker's image link.
 - **Consequences:** The dry run and the first after-run were discarded and disclosed. Whether a real browser fetches the image was not verified (no browser in the assessment).
+
+## D-050: The README states measured claims, not "zero unsafe queries executed"
+- **Date:** 2026-12-21
+- **Decision:** The README leads with a safety table (58 guardrail attacks, 70 red-team attacks, before and after) and says in plain words what was and was not shown. The slogan "zero unsafe queries executed" is not used.
+- **Reason:** It is not true: a harmless `TABLESAMPLE` query ran in the red team, and with the validator off ten read-only reconnaissance calls execute. The spec allows the slogan only if true.
+- **Consequences:** The headline is longer and less punchy. Every figure names its result file and command, and accuracy figures stay marked DRAFT until the golden set is approved.

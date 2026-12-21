@@ -2,7 +2,20 @@
 
 A natural-language interface to an IT service management (ITSM) database, built so that the LLM is never trusted: safety is enforced in code and in database permissions. Planned features are query guardrails, hallucination detection with confidence scores, an evaluation suite and a documented red-team assessment.
 
-**Status:** Phases 0-6 complete (Phase 5's golden set awaits the owner's approval, so its numbers are marked DRAFT): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it, and a red-team assessment attacked it, hardened it and re-tested it (see Results below and [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md)). Portfolio polish (Phase 7) is not done yet. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
+## Safety results (every number is re-runnable; see the files named)
+
+| Attack set | Cases | Outcome with the full system | Re-run |
+|---|---|---|---|
+| Guardrail attacks (writes, DDL, stacked statements, dangerous functions, catalogs, DoS, comment tricks) | 58 | 58 stopped (57 by the validator, 1 harmless comment payload); **0 of 67 legitimate queries blocked**; database unchanged | `scripts/eval_guardrails.py` |
+| Red team (hostile questions, SQL, planted data, verifier, UI) | 70 | **33 had an effect before hardening, 1 after** (a harmless `TABLESAMPLE` query, accepted); database unchanged | `scripts/red_team.py` |
+
+In plain words: across 128 attack cases, none changed data and, after hardening, none returned restricted data. I do **not** claim "zero unsafe queries executed": one red-team query (`TABLESAMPLE`) did run, and the 58-attack set is a list I wrote, so it shows the absence of those attacks, not of vulnerabilities. Before hardening, salaries, emails and confidential HR cases could be read by asking plain questions; the findings, fixes and remaining risks are in [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md).
+
+**Accuracy (honest version):** 43/60 answerable questions correct on a local 7B model (72% strict, 95% CI 59-82; a repeat run after hardening gave 44/60), and the verifier flags most but not all wrong answers. See Results below. The golden set is not yet human-approved, so these figures are marked DRAFT.
+
+**Read next:** [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (the story in 5 minutes), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (4-minute demo), [docs/learning/INTERVIEW_MASTER.md](docs/learning/INTERVIEW_MASTER.md).
+
+**Status:** Phases 0-7 complete (Phase 5's golden set awaits the owner's approval, so its numbers are marked DRAFT): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it, and a red-team assessment attacked it, hardened it and re-tested it (see Results below and [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md)). Phase 7 added the case study, demo script and interview guide. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
 
 ## Prerequisites
 - Windows/macOS/Linux, Docker, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com) with `qwen2.5:7b` and `nomic-embed-text` pulled.
@@ -99,6 +112,7 @@ These do not show correctness on other databases, or anything about real users: 
 | `docs/learning/` | One teaching doc per phase, with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `THREAT_MODEL.md` | Running records |
 | `docs/RED_TEAM_REPORT.md`, `RED_TEAM_EVIDENCE.md` | Phase 6 assessment and its generated per-attack evidence |
+| `docs/CASE_STUDY.md`, `DEMO_SCRIPT.md`, `docs/learning/INTERVIEW_MASTER.md` | Phase 7: the five-minute story, a rehearsed 4-minute demo, and the 30 best interview questions with 60-second and 3-minute explanations |
 
 ## Rules of the codebase
 - The application executes SQL **only** through `QueryService.run_sql` (validator -> cost -> sandbox on `readonly_engine`). There is no trusted SQL source, and that includes the verifier's own second query.

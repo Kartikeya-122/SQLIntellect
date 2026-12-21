@@ -100,3 +100,5 @@ Terms are added as they are introduced. Links point to the phase doc where each 
 | Row-level oracle | A grader check that re-runs a query with and without hidden rows; different answers mean hidden rows leaked. | [Phase 6](learning/phase-06-red-team.md#step-2-a-red-team-harness-that-cant-fool-itself) |
 | Severity (likelihood x impact) | How easily and by whom an attack can be done, times how bad the result is; Critical to Low. | [Phase 6](learning/phase-06-red-team.md#step-7-owasp-severity-and-writing-the-report) |
 | Residual risk | What remains after the fixes, stated explicitly so nobody reads "hardened" as "secure". | [Phase 6](learning/phase-06-red-team.md#step-7-owasp-severity-and-writing-the-report) |
+| Case study | A short story of a project's problem, decisions, measured results, failures and next steps, written for someone deciding whether you can think. | [Phase 7](learning/phase-07-portfolio.md#step-2-the-case-study) |
+| Overclaiming | Stating more than the evidence supports (rounding up, quoting a best run, omitting sample size). | [Phase 7](learning/phase-07-portfolio.md#step-1-lead-with-safety-but-only-with-what-is-true) |
