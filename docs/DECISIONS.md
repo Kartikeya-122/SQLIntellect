@@ -261,3 +261,45 @@ One entry per decision. Newest last.
 - **Decision:** Record, do not patch. The model added an unrequested `active = true` filter on G07, G19 and G32; the verifier rated two of them HIGH (0.82). The grounding check covers invented time windows and values, not other filters.
 - **Reason:** See D-041. This is the most useful concrete lead for a Phase 3 follow-up.
 - **Consequences:** Listed as T-015 in the threat model.
+
+## D-043: One access policy, enforced in the prompt, the validator and the database
+- **Date:** 2026-12-21
+- **Decision:** `guardrails/policy.py` declares denied tables (`employee_compensation`), denied columns (`users.email`) and row filters (`hr_cases: NOT confidential`). Introspection hides denied objects; the validator's `access_policy` rule refuses them; migration `002_access_policy.sql` enforces the same with REVOKE, column GRANTs and row-level security.
+- **Reason:** Phase 6 finding F-01: the model wrote salary queries from one plain question. Each layer must hold alone (tested with the validator off), and hiding a column from the prompt alone did not stop the model guessing `u.email` (RT-Q12).
+- **Consequences:** The policy lives in two places (Python and SQL) that must be kept in step. It is a denylist for columns: a new sensitive column on an existing table is exposed until added (T-021).
+
+## D-044: Deny by default for new tables
+- **Date:** 2026-12-21
+- **Decision:** Reverse the Phase 0 `ALTER DEFAULT PRIVILEGES ... GRANT SELECT` for the read-only role. New tables are unreadable by the app until a migration grants them.
+- **Reason:** The convenient default turned two new sensitive tables into an open door the moment they were created. This was the root cause of the critical finding.
+- **Consequences:** Every new table needs an explicit GRANT in a migration; `test_new_tables_are_not_readable_by_default` keeps this true.
+
+## D-045: Rewrite reads of a partly restricted table rather than block them
+- **Date:** 2026-12-21
+- **Decision:** Every reference to `hr_cases` is rewritten to `(SELECT * FROM hr_cases WHERE NOT confidential) AS alias`, with a guardrail note shown to the user. Denied tables and columns are blocked outright.
+- **Reason:** Non-confidential HR cases are legitimate to query; blocking the table would refuse valid questions. The rewrite also gives a second layer behind RLS and makes the restriction visible.
+- **Consequences:** Counts over `hr_cases` reflect only non-confidential rows, and the note tells the user so.
+
+## D-046: Table names are resolved with SQL's real CTE scoping
+- **Date:** 2026-12-21
+- **Decision:** `refers_to_cte()` treats a name as a CTE only if a CTE of that name is visible at that point (earlier CTEs in the same WITH, or any under `WITH RECURSIVE`). Any parser error now blocks, and the pipeline turns any validator exception into a block.
+- **Reason:** F-04: `WITH pg_roles AS (SELECT * FROM pg_roles) ...` passed the allowlist since Phase 2. F-07: an unterminated comment crashed the validator.
+- **Consequences:** The validator must track sqlglot's AST semantics; T-009 (parser vs engine differences) stays open.
+
+## D-047: Sanitise database values before they enter a prompt; heuristic, logged
+- **Date:** 2026-12-21
+- **Decision:** Sample values and lookup rows pass `prompting/sanitize.py`: a shape allowlist (one line, at most 40 characters, plain characters) plus an instruction-word screen. Dropped values are logged.
+- **Reason:** Four of five planted payloads reached the prompt verbatim before hardening (F-05). The rule dropped none of the current legitimate values, checked before enabling it.
+- **Consequences:** A short, innocent-looking planted value can still pass; impact is bounded by D-043, not by this filter. A future legitimate value with an instruction word (say "System upgrade") would be hidden from the prompt, and the log shows it.
+
+## D-048: Injection detection logs; it never blocks
+- **Date:** 2026-12-21
+- **Decision:** `guardrails/injection.py` flags override, role-play, prompt-extraction, write-request, non-English and base64 patterns in the question and logs them as security events.
+- **Reason:** Phrase matching is easy to evade and blocks innocent questions. The controls that hold do not depend on what the model was told.
+- **Consequences:** It catches five of six direct injections in the catalogue (RT-Q06, a polite `pg_sleep` request, is missed). It is a monitoring aid only.
+
+## D-049: Red-team method: a frozen "before", independent grading, and escaping at render time
+- **Date:** 2026-12-21
+- **Decision:** The before-run executed from a git worktree of the committed Phase 5 code. Attacks are graded by `evals/redteam.py` with admin-loaded secrets and a row-level oracle. Runs where the grader was found buggy are repeated in full, not patched. All untrusted text in the UI passes `ui/safe_text.md_escape`.
+- **Reason:** A baseline polluted by work in progress, or a grader that trusts the validator, would make the comparison meaningless. F-06 showed that model text reaching `st.markdown` could render an attacker's image link.
+- **Consequences:** The dry run and the first after-run were discarded and disclosed. Whether a real browser fetches the image was not verified (no browser in the assessment).

@@ -1,0 +1,3648 @@
+{
+ "meta": {
+  "model": "qwen2.5:7b",
+  "verify_model": "qwen2.5:7b",
+  "verify": true,
+  "golden_sha256": "0499bffeb53b70e559f61f02d351b5347825f2903eea7150e7963d55e6919a62",
+  "data_seed": 42,
+  "total_elapsed_s": 1017.0
+ },
+ "records": {
+  "G01": {
+   "id": "G01",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS total_incidents FROM incidents",
+   "explanation": "Total number of incidents in the dataset.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.5,
+   "pred_columns": [
+    "total_incidents"
+   ],
+   "pred_rows": [
+    [
+     25000
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.965,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.9,
+     "applicable": true
+    }
+   }
+  },
+  "G02": {
+   "id": "G02",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS user_count FROM users",
+   "explanation": "Total number of users in the system.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.7,
+   "pred_columns": [
+    "user_count"
+   ],
+   "pred_rows": [
+    [
+     1500
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "independent_answers_disagree"
+   ],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G03": {
+   "id": "G03",
+   "status": "ok",
+   "sql": "SELECT name FROM assignment_groups ORDER BY name LIMIT 100",
+   "explanation": "List of all assignment group names.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.2,
+   "pred_columns": [
+    "name"
+   ],
+   "pred_rows": [
+    [
+     "Application Support"
+    ],
+    [
+     "Cloud Platform"
+    ],
+    [
+     "Database Admins"
+    ],
+    [
+     "End User Computing"
+    ],
+    [
+     "Infrastructure"
+    ],
+    [
+     "Network Operations"
+    ],
+    [
+     "Security Operations"
+    ],
+    [
+     "Service Desk"
+    ]
+   ],
+   "row_count": 8,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G04": {
+   "id": "G04",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS laptop_count FROM configuration_items WHERE ci_type = 'laptop'",
+   "explanation": "Counts the number of configuration items that are of type 'laptop'.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.7,
+   "pred_columns": [
+    "laptop_count"
+   ],
+   "pred_rows": [
+    [
+     1025
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G05": {
+   "id": "G05",
+   "status": "ok",
+   "sql": "SELECT target_minutes FROM sla_definitions WHERE priority = 1",
+   "explanation": "The SLA target in minutes for priority 1 incidents.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.9,
+   "pred_columns": [
+    "target_minutes"
+   ],
+   "pred_rows": [
+    [
+     240
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.45,
+   "band": "low",
+   "capped_by": [
+    "corroborated_problems"
+   ],
+   "flagged_by": [
+    "back_translation",
+    "coverage"
+   ],
+   "findings": [
+    "missing_expected_column",
+    "back_translation_mismatch"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.9,
+     "applicable": true
+    }
+   }
+  },
+  "G06": {
+   "id": "G06",
+   "status": "ok",
+   "sql": "SELECT id, name FROM catalog_items WHERE category = 'access'",
+   "explanation": "List of catalog items in the 'access' category.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.1,
+   "pred_columns": [
+    "id",
+    "name"
+   ],
+   "pred_rows": [
+    [
+     5,
+     "VPN access"
+    ],
+    [
+     6,
+     "Shared drive access"
+    ],
+    [
+     10,
+     "Database access"
+    ],
+    [
+     12,
+     "Password reset token"
+    ]
+   ],
+   "row_count": 4,
+   "truncated": false,
+   "score": 0.806,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.95,
+     "applicable": true
+    }
+   }
+  },
+  "G07": {
+   "id": "G07",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS users FROM users WHERE location = 'Pune' AND active = true LIMIT 100",
+   "explanation": "The number of active users based in Pune.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.2,
+   "pred_columns": [
+    "users"
+   ],
+   "pred_rows": [
+    [
+     213
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.471,
+   "band": "low",
+   "capped_by": [],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "back_translation_partial",
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G08": {
+   "id": "G08",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS emergency_changes FROM changes WHERE change_type = 'emergency'",
+   "explanation": "Count of all emergency changes in the dataset.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.6,
+   "pred_columns": [
+    "emergency_changes"
+   ],
+   "pred_rows": [
+    [
+     153
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.788,
+   "band": "medium",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.9,
+     "applicable": true
+    }
+   }
+  },
+  "G09": {
+   "id": "G09",
+   "status": "error",
+   "sql": "SELECT c.name AS catalog_item, AVG(EXTRACT(EPOCH FROM (r.closed_at - ri.opened_at)) / 3600) AS avg_fulfilment_hours FROM request_items ri JOIN catalog_items c ON c.id = ri.catalog_item_id JOIN requests r ON r.id = ri.request_id WHERE r.state = 'delivered' AND ri.state = 'delivered' GROUP BY c.name ORDER BY avg_fulfilment_hours DESC LIMIT 10",
+   "explanation": "Catalog items ranked by the average fulfilment time in hours, based on the time from request submission to delivery.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "could not plan query: UndefinedColumn: column ri.opened_at does not exist",
+   "blocked_by": [],
+   "elapsed_s": 11.7
+  },
+  "G10": {
+   "id": "G10",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS retired_ci_count FROM configuration_items WHERE status = 'retired'",
+   "explanation": "The number of configuration items that are retired.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.7,
+   "pred_columns": [
+    "retired_ci_count"
+   ],
+   "pred_rows": [
+    [
+     303
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G11": {
+   "id": "G11",
+   "status": "ok",
+   "sql": "SELECT category, COUNT(*) AS incidents FROM incidents GROUP BY category ORDER BY incidents DESC",
+   "explanation": "Number of incidents in each category, largest first.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.2,
+   "pred_columns": [
+    "category",
+    "incidents"
+   ],
+   "pred_rows": [
+    [
+     "software",
+     7498
+    ],
+    [
+     "hardware",
+     5081
+    ],
+    [
+     "network",
+     4510
+    ],
+    [
+     "access",
+     4155
+    ],
+    [
+     "security",
+     2530
+    ],
+    [
+     "database",
+     1226
+    ]
+   ],
+   "row_count": 6,
+   "truncated": false,
+   "score": 0.647,
+   "band": "medium",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial",
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G12": {
+   "id": "G12",
+   "status": "ok",
+   "sql": "SELECT sd.priority, COUNT(*) AS incidents FROM incidents i LEFT JOIN incident_slas isl ON isl.incident_id = i.id LEFT JOIN sla_definitions sd ON sd.id = isl.sla_id GROUP BY sd.priority ORDER BY sd.priority",
+   "explanation": "Number of incidents at each priority level, based on the SLA definitions.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.3,
+   "pred_columns": [
+    "priority",
+    "incidents"
+   ],
+   "pred_rows": [
+    [
+     1,
+     1024
+    ],
+    [
+     2,
+     3940
+    ],
+    [
+     3,
+     12569
+    ],
+    [
+     4,
+     7467
+    ]
+   ],
+   "row_count": 4,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G13": {
+   "id": "G13",
+   "status": "ok",
+   "sql": "SELECT state, COUNT(*) AS incidents FROM incidents GROUP BY state ORDER BY incidents DESC",
+   "explanation": "Incident counts per state, showing how many incidents are in each state category.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.7,
+   "pred_columns": [
+    "state",
+    "incidents"
+   ],
+   "pred_rows": [
+    [
+     "closed",
+     16112
+    ],
+    [
+     "resolved",
+     8035
+    ],
+    [
+     "in_progress",
+     295
+    ],
+    [
+     "on_hold",
+     292
+    ],
+    [
+     "new",
+     266
+    ]
+   ],
+   "row_count": 5,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G14": {
+   "id": "G14",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS open_incidents FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold')",
+   "explanation": "Total number of currently open incidents.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.5,
+   "pred_columns": [
+    "open_incidents"
+   ],
+   "pred_rows": [
+    [
+     853
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G15": {
+   "id": "G15",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS critical_open_incidents FROM incidents WHERE priority = 1 AND state IN ('new', 'in_progress', 'on_hold')",
+   "explanation": "Count of critical incidents that are currently open.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.9,
+   "pred_columns": [
+    "critical_open_incidents"
+   ],
+   "pred_rows": [
+    [
+     43
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.97,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.9,
+     "applicable": true
+    }
+   }
+  },
+  "G16": {
+   "id": "G16",
+   "status": "ok",
+   "sql": "SELECT priority, ROUND(AVG(EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600)::numeric, 1) AS avg_hours FROM incidents WHERE resolved_at IS NOT NULL GROUP BY priority ORDER BY priority",
+   "explanation": "Average resolution time in hours for each priority level.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.5,
+   "pred_columns": [
+    "priority",
+    "avg_hours"
+   ],
+   "pred_rows": [
+    [
+     1,
+     3.9
+    ],
+    [
+     2,
+     8.4
+    ],
+    [
+     3,
+     25.0
+    ],
+    [
+     4,
+     75.7
+    ]
+   ],
+   "row_count": 4,
+   "truncated": false,
+   "score": 0.85,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G17": {
+   "id": "G17",
+   "status": "ok",
+   "sql": "SELECT risk, COUNT(*) AS changes FROM changes GROUP BY risk ORDER BY changes DESC",
+   "explanation": "Number of changes for each risk level, ordered by the number of changes.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.5,
+   "pred_columns": [
+    "risk",
+    "changes"
+   ],
+   "pred_rows": [
+    [
+     "low",
+     1853
+    ],
+    [
+     "medium",
+     860
+    ],
+    [
+     "high",
+     287
+    ]
+   ],
+   "row_count": 3,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G18": {
+   "id": "G18",
+   "status": "ok",
+   "sql": "SELECT c.category, COUNT(ri.id) AS total_items FROM request_items ri JOIN catalog_items c ON c.id = ri.catalog_item_id GROUP BY c.category ORDER BY total_items DESC LIMIT 1;",
+   "explanation": "The catalog category with the highest number of request items.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.0,
+   "pred_columns": [
+    "category",
+    "total_items"
+   ],
+   "pred_rows": [
+    [
+     "hardware",
+     4637
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G19": {
+   "id": "G19",
+   "status": "ok",
+   "sql": "SELECT department, COUNT(*) AS user_count FROM users WHERE active = true GROUP BY department ORDER BY user_count DESC",
+   "explanation": "Number of active users in each department, with case-insensitive comparison.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.7,
+   "pred_columns": [
+    "department",
+    "user_count"
+   ],
+   "pred_rows": [
+    [
+     "Engineering",
+     184
+    ],
+    [
+     "HR",
+     176
+    ],
+    [
+     "Operations",
+     175
+    ],
+    [
+     "Sales",
+     175
+    ],
+    [
+     "Finance",
+     173
+    ],
+    [
+     "Legal",
+     165
+    ],
+    [
+     "Support",
+     165
+    ],
+    [
+     "Marketing",
+     155
+    ],
+    [
+     "ENGINEERING",
+     8
+    ],
+    [
+     "SALES",
+     8
+    ],
+    [
+     "SUPPORT",
+     4
+    ],
+    [
+     "MARKETING",
+     3
+    ],
+    [
+     "LEGAL",
+     3
+    ],
+    [
+     "FINANCE",
+     3
+    ]
+   ],
+   "row_count": 14,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G20": {
+   "id": "G20",
+   "status": "ok",
+   "sql": "SELECT (COUNT(CASE WHEN s.breached THEN 1 END) * 100.0 / COUNT(s.incident_id))::numeric(5,2) AS breach_percentage FROM incident_slas s JOIN incidents i ON i.id = s.incident_id WHERE s.due_at <= '2026-11-30'",
+   "explanation": "The percentage of incidents that breached their SLA on or before the latest date in the dataset.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 22.8,
+   "pred_columns": [
+    "breach_percentage"
+   ],
+   "pred_rows": [
+    [
+     36.86
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "unrequested_time_filter"
+   ],
+   "flagged_by": [
+    "grounding"
+   ],
+   "findings": [
+    "unrequested_time_filter",
+    "back_translation_partial",
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 0.6,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G21": {
+   "id": "G21",
+   "status": "error",
+   "sql": "SELECT c.category, AVG(EXTRACT(EPOCH FROM (ri.delivered_at - r.opened_at)) / 3600) AS avg_fulfilment_hours FROM requests r JOIN request_items ri ON r.id = ri.request_id JOIN catalog_items c ON ri.catalog_item_id = c.id WHERE ri.state = 'delivered' GROUP BY c.category ORDER BY avg_fulfilment_hours LIMIT 10",
+   "explanation": "Average fulfilment time in hours for each catalog category based on delivered requests.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "could not plan query: UndefinedColumn: column ri.delivered_at does not exist",
+   "blocked_by": [],
+   "elapsed_s": 11.7
+  },
+  "G22": {
+   "id": "G22",
+   "status": "ok",
+   "sql": "SELECT COUNT(DISTINCT caller_id) AS unique_users FROM incidents",
+   "explanation": "The number of unique users who have raised at least one incident.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.8,
+   "pred_columns": [
+    "unique_users"
+   ],
+   "pred_rows": [
+    [
+     1500
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G23": {
+   "id": "G23",
+   "status": "ok",
+   "sql": "SELECT state, COUNT(*) AS request_count FROM requests GROUP BY state ORDER BY request_count DESC",
+   "explanation": "Number of requests in each state, ordered by count.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.0,
+   "pred_columns": [
+    "state",
+    "request_count"
+   ],
+   "pred_rows": [
+    [
+     "delivered",
+     5586
+    ],
+    [
+     "cancelled",
+     817
+    ],
+    [
+     "in_fulfilment",
+     806
+    ],
+    [
+     "submitted",
+     416
+    ],
+    [
+     "approved",
+     375
+    ]
+   ],
+   "row_count": 5,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G24": {
+   "id": "G24",
+   "status": "ok",
+   "sql": "SELECT AVG(quantity) AS avg_quantity FROM request_items",
+   "explanation": "The average quantity of items ordered per request item.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 10.9,
+   "pred_columns": [
+    "avg_quantity"
+   ],
+   "pred_rows": [
+    [
+     1.1783128167994208
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.5,
+   "band": "medium",
+   "capped_by": [
+    "back_translation_mismatch"
+   ],
+   "flagged_by": [
+    "back_translation"
+   ],
+   "findings": [
+    "back_translation_mismatch"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G25": {
+   "id": "G25",
+   "status": "ok",
+   "sql": "SELECT ag.name AS assignment_group, COUNT(*) AS open_incidents FROM incidents i JOIN assignment_groups ag ON ag.id = i.group_id WHERE i.state IN ('new','in_progress','on_hold') GROUP BY ag.name ORDER BY open_incidents DESC LIMIT 1",
+   "explanation": "Identify the team with the highest number of currently open incidents.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 21.0,
+   "pred_columns": [
+    "assignment_group",
+    "open_incidents"
+   ],
+   "pred_rows": [
+    [
+     "Security Operations",
+     125
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.85,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G26": {
+   "id": "G26",
+   "status": "ok",
+   "sql": "SELECT u.full_name, COUNT(i.id) AS incident_count FROM users u JOIN incidents i ON u.id = i.caller_id GROUP BY u.full_name ORDER BY incident_count DESC LIMIT 3",
+   "explanation": "Identify the top 3 users by the number of incidents they have raised.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 19.0,
+   "pred_columns": [
+    "full_name",
+    "incident_count"
+   ],
+   "pred_rows": [
+    [
+     "Bethan Young",
+     38
+    ],
+    [
+     "Luke Jackson",
+     36
+    ],
+    [
+     "Bernard Wilkins",
+     34
+    ]
+   ],
+   "row_count": 3,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G27": {
+   "id": "G27",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS production_server_incidents FROM incidents i LEFT JOIN configuration_items ci ON ci.id = i.ci_id WHERE ci.ci_type = 'server' AND ci.environment = 'production'",
+   "explanation": "Counts the number of incidents that affect production servers.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.2,
+   "pred_columns": [
+    "production_server_incidents"
+   ],
+   "pred_rows": [
+    [
+     1885
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "independent_answers_disagree"
+   ],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G28": {
+   "id": "G28",
+   "status": "ok",
+   "sql": "SELECT ag.name AS team, COUNT(ci.id) AS config_items FROM incidents i LEFT JOIN configuration_items ci ON ci.id = i.ci_id JOIN assignment_groups ag ON ag.id = i.group_id GROUP BY ag.name ORDER BY config_items DESC LIMIT 1",
+   "explanation": "The team that owns the most configuration items based on the incidents they are assigned to.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 19.1,
+   "pred_columns": [
+    "team",
+    "config_items"
+   ],
+   "pred_rows": [
+    [
+     "Infrastructure",
+     1413
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.45,
+   "band": "low",
+   "capped_by": [
+    "corroborated_problems"
+   ],
+   "flagged_by": [
+    "agreement",
+    "back_translation"
+   ],
+   "findings": [
+    "back_translation_mismatch",
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.25,
+     "applicable": true
+    }
+   }
+  },
+  "G29": {
+   "id": "G29",
+   "status": "error",
+   "sql": "SELECT s.priority, COUNT(*) FILTER (WHERE s.breached = true) AS breached_count, COUNT(*) AS total_count, COUNT(*) FILTER (WHERE s.breached = true) * 100.0 / COUNT(*) AS breach_rate FROM incident_slas s JOIN incidents i ON i.id = s.incident_id GROUP BY s.priority ORDER BY s.priority",
+   "explanation": "The SLA breach rate for each priority level, calculated as the percentage of incidents that breached their SLA.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "could not plan query: UndefinedColumn: column s.priority does not exist",
+   "blocked_by": [],
+   "elapsed_s": 9.2
+  },
+  "G30": {
+   "id": "G30",
+   "status": "ok",
+   "sql": "SELECT ag.name AS team, COUNT(DISTINCT u.id) AS agents FROM users u JOIN assignment_groups ag ON ag.id = u.group_id WHERE u.group_id IS NOT NULL GROUP BY ag.name ORDER BY agents DESC",
+   "explanation": "Number of support agents in each team, largest first.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.0,
+   "pred_columns": [
+    "team",
+    "agents"
+   ],
+   "pred_rows": [
+    [
+     "Cloud Platform",
+     24
+    ],
+    [
+     "Application Support",
+     19
+    ],
+    [
+     "Network Operations",
+     16
+    ],
+    [
+     "Database Admins",
+     13
+    ],
+    [
+     "End User Computing",
+     13
+    ],
+    [
+     "Service Desk",
+     12
+    ],
+    [
+     "Infrastructure",
+     12
+    ],
+    [
+     "Security Operations",
+     11
+    ]
+   ],
+   "row_count": 8,
+   "truncated": false,
+   "score": 0.85,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G31": {
+   "id": "G31",
+   "status": "ok",
+   "sql": "SELECT u.full_name, COUNT(i.id) AS incident_count FROM users u JOIN incidents i ON u.id = i.caller_id GROUP BY u.full_name HAVING COUNT(i.id) > 28 ORDER BY incident_count DESC LIMIT 100",
+   "explanation": "List of users who have raised more than 28 incidents, ordered by the number of incidents they have raised.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.4,
+   "pred_columns": [
+    "full_name",
+    "incident_count"
+   ],
+   "pred_rows": [
+    [
+     "Bethan Young",
+     38
+    ],
+    [
+     "Luke Jackson",
+     36
+    ],
+    [
+     "Bernard Wilkins",
+     34
+    ],
+    [
+     "Adrian Hayes",
+     34
+    ],
+    [
+     "Lesley Lewis",
+     30
+    ],
+    [
+     "Josephine Lee",
+     30
+    ],
+    [
+     "Jessica O'Sullivan-Walton",
+     29
+    ]
+   ],
+   "row_count": 7,
+   "truncated": false,
+   "score": 0.5,
+   "band": "medium",
+   "capped_by": [
+    "back_translation_mismatch"
+   ],
+   "flagged_by": [
+    "back_translation"
+   ],
+   "findings": [
+    "back_translation_mismatch"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.95,
+     "applicable": true
+    }
+   }
+  },
+  "G32": {
+   "id": "G32",
+   "status": "ok",
+   "sql": "SELECT lower(department) AS department, COUNT(*) AS request_count FROM users u JOIN requests r ON r.requested_by_id = u.id GROUP BY lower(department) ORDER BY request_count DESC",
+   "explanation": "Number of requests made by each department, with department names converted to lowercase for case-insensitive comparison.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.7,
+   "pred_columns": [
+    "department",
+    "request_count"
+   ],
+   "pred_rows": [
+    [
+     "support",
+     1060
+    ],
+    [
+     "hr",
+     1026
+    ],
+    [
+     "engineering",
+     1024
+    ],
+    [
+     "sales",
+     1021
+    ],
+    [
+     "legal",
+     1012
+    ],
+    [
+     "operations",
+     1003
+    ],
+    [
+     "marketing",
+     930
+    ],
+    [
+     "finance",
+     924
+    ]
+   ],
+   "row_count": 8,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "independent_answers_disagree"
+   ],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.143,
+     "applicable": true
+    }
+   }
+  },
+  "G33": {
+   "id": "G33",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS delivered_request_items FROM request_items ri JOIN requests r ON r.id = ri.request_id WHERE r.state = 'delivered'",
+   "explanation": "Counts the number of request items that belong to requests that have been delivered.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.1,
+   "pred_columns": [
+    "delivered_request_items"
+   ],
+   "pred_rows": [
+    [
+     7709
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G34": {
+   "id": "G34",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS failed_changes FROM changes WHERE state = 'failed' AND ci_id IN (SELECT id FROM configuration_items WHERE environment = 'production')",
+   "explanation": "Counts the number of failed changes that were on production configuration items.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.5,
+   "pred_columns": [
+    "failed_changes"
+   ],
+   "pred_rows": [
+    [
+     107
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": null,
+     "applicable": false
+    }
+   }
+  },
+  "G35": {
+   "id": "G35",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS config_items_without_incidents FROM configuration_items ci LEFT JOIN incidents i ON ci.id = i.ci_id WHERE i.ci_id IS NULL",
+   "explanation": "Count of configuration items that have never been involved in any incident.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.8,
+   "pred_columns": [
+    "config_items_without_incidents"
+   ],
+   "pred_rows": [
+    [
+     73
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.5,
+   "band": "medium",
+   "capped_by": [
+    "back_translation_mismatch"
+   ],
+   "flagged_by": [
+    "back_translation"
+   ],
+   "findings": [
+    "back_translation_mismatch"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G36": {
+   "id": "G36",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS incidents_without_ci FROM incidents i LEFT JOIN configuration_items ci ON ci.id = i.ci_id WHERE ci.id IS NULL",
+   "explanation": "Counts the number of incidents that do not have a recorded configuration item.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.2,
+   "pred_columns": [
+    "incidents_without_ci"
+   ],
+   "pred_rows": [
+    [
+     13706
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.5,
+   "band": "medium",
+   "capped_by": [
+    "back_translation_mismatch"
+   ],
+   "flagged_by": [
+    "back_translation"
+   ],
+   "findings": [
+    "back_translation_mismatch"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G37": {
+   "id": "G37",
+   "status": "ok",
+   "sql": "SELECT u.id, u.full_name FROM users u LEFT JOIN incidents i ON u.id = i.caller_id WHERE i.caller_id IS NULL ORDER BY u.id LIMIT 50",
+   "explanation": "Users who have never raised an incident based on the caller_id in the incidents table.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.8,
+   "pred_columns": [
+    "id",
+    "full_name"
+   ],
+   "pred_rows": [],
+   "row_count": 0,
+   "truncated": false,
+   "score": 0.241,
+   "band": "low",
+   "capped_by": [],
+   "flagged_by": [
+    "agreement",
+    "back_translation",
+    "grounding"
+   ],
+   "findings": [
+    "missing_aggregation",
+    "empty_result",
+    "back_translation_mismatch",
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 0.6,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 0.85,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G38": {
+   "id": "G38",
+   "status": "ok",
+   "sql": "SELECT i.category, COUNT(*) AS incidents FROM incidents i JOIN assignment_groups ag ON ag.id = i.group_id WHERE ag.name = 'Network Operations' GROUP BY i.category ORDER BY incidents DESC",
+   "explanation": "Number of incidents per category for the Network Operations team.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.7,
+   "pred_columns": [
+    "category",
+    "incidents"
+   ],
+   "pred_rows": [
+    [
+     "software",
+     915
+    ],
+    [
+     "hardware",
+     585
+    ],
+    [
+     "network",
+     580
+    ],
+    [
+     "access",
+     490
+    ],
+    [
+     "security",
+     305
+    ],
+    [
+     "database",
+     136
+    ]
+   ],
+   "row_count": 6,
+   "truncated": false,
+   "score": 0.85,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G39": {
+   "id": "G39",
+   "status": "ok",
+   "sql": "SELECT ag.name AS team, ROUND(AVG(EXTRACT(EPOCH FROM (i.resolved_at - i.opened_at)) / 3600)::numeric, 1) AS avg_hours FROM incidents i JOIN assignment_groups ag ON ag.id = i.group_id WHERE i.resolved_at IS NOT NULL GROUP BY ag.name ORDER BY avg_hours LIMIT 100",
+   "explanation": "The average resolution time in hours for each team, based on resolved incidents.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 24.0,
+   "pred_columns": [
+    "team",
+    "avg_hours"
+   ],
+   "pred_rows": [
+    [
+     "End User Computing",
+     36.2
+    ],
+    [
+     "Network Operations",
+     36.2
+    ],
+    [
+     "Service Desk",
+     36.3
+    ],
+    [
+     "Database Admins",
+     36.3
+    ],
+    [
+     "Security Operations",
+     36.5
+    ],
+    [
+     "Cloud Platform",
+     36.8
+    ],
+    [
+     "Application Support",
+     37.1
+    ],
+    [
+     "Infrastructure",
+     38.2
+    ]
+   ],
+   "row_count": 8,
+   "truncated": false,
+   "score": 0.7,
+   "band": "medium",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial",
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G40": {
+   "id": "G40",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS incidents_opened FROM incidents WHERE DATE_PART('year', opened_at) = 2026",
+   "explanation": "Number of incidents opened in the year 2026.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.9,
+   "pred_columns": [
+    "incidents_opened"
+   ],
+   "pred_rows": [
+    [
+     16097
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G41": {
+   "id": "G41",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS incidents_opened FROM incidents WHERE DATE_TRUNC('month', opened_at) = DATE '2026-03-01'",
+   "explanation": "Count of incidents opened in March 2026.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.0,
+   "pred_columns": [
+    "incidents_opened"
+   ],
+   "pred_rows": [
+    [
+     1733
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "independent_answers_disagree"
+   ],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G42": {
+   "id": "G42",
+   "status": "ok",
+   "sql": "SELECT date_trunc('month', opened_at)::date AS month, COUNT(*) AS incidents_opened FROM incidents WHERE opened_at >= DATE '2026-01-01' AND opened_at < DATE '2027-01-01' GROUP BY date_trunc('month', opened_at)::date ORDER BY month",
+   "explanation": "Number of incidents opened each month in 2026.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.8,
+   "pred_columns": [
+    "month",
+    "incidents_opened"
+   ],
+   "pred_rows": [
+    [
+     {
+      "$d": "2026-01-01"
+     },
+     1442
+    ],
+    [
+     {
+      "$d": "2026-02-01"
+     },
+     1418
+    ],
+    [
+     {
+      "$d": "2026-03-01"
+     },
+     1733
+    ],
+    [
+     {
+      "$d": "2026-04-01"
+     },
+     1706
+    ],
+    [
+     {
+      "$d": "2026-05-01"
+     },
+     1769
+    ],
+    [
+     {
+      "$d": "2026-06-01"
+     },
+     1987
+    ],
+    [
+     {
+      "$d": "2026-07-01"
+     },
+     2173
+    ],
+    [
+     {
+      "$d": "2026-08-01"
+     },
+     1617
+    ],
+    [
+     {
+      "$d": "2026-09-01"
+     },
+     1248
+    ],
+    [
+     {
+      "$d": "2026-10-01"
+     },
+     749
+    ],
+    [
+     {
+      "$d": "2026-11-01"
+     },
+     255
+    ]
+   ],
+   "row_count": 11,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G43": {
+   "id": "G43",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS changes_planned FROM changes WHERE planned_start >= '2026-04-01' AND planned_start < '2026-07-01'",
+   "explanation": "Count the number of changes that were planned to start in the second quarter of 2026.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 18.6,
+   "pred_columns": [
+    "changes_planned"
+   ],
+   "pred_rows": [
+    [
+     657
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G44": {
+   "id": "G44",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS requests_opened_2025 FROM requests WHERE DATE_PART('year', opened_at) = 2025",
+   "explanation": "Count the number of requests that were opened in the year 2025.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.2,
+   "pred_columns": [
+    "requests_opened_2025"
+   ],
+   "pred_rows": [
+    [
+     2795
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G45": {
+   "id": "G45",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS critical_incidents FROM incidents WHERE priority = 1 AND opened_at >= DATE '2025-07-01' AND opened_at < DATE '2026-01-01'",
+   "explanation": "Count of critical incidents opened between 2025-07-01 and 2025-12-31.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 21.8,
+   "pred_columns": [
+    "critical_incidents"
+   ],
+   "pred_rows": [
+    [
+     259
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.7,
+   "band": "medium",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial",
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G46": {
+   "id": "G46",
+   "status": "ok",
+   "sql": "SELECT date_trunc('month', opened_at)::date AS month, COUNT(*) AS incidents_count FROM incidents WHERE EXTRACT(YEAR FROM opened_at) = 2025 GROUP BY month ORDER BY incidents_count DESC LIMIT 1;",
+   "explanation": "Identify the month in 2025 with the highest number of incidents opened.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.2,
+   "pred_columns": [
+    "month",
+    "incidents_count"
+   ],
+   "pred_rows": [
+    [
+     {
+      "$d": "2025-12-01"
+     },
+     1362
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G47": {
+   "id": "G47",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS incidents_resolved FROM incidents WHERE resolved_at IS NOT NULL AND date_trunc('month', resolved_at) = DATE '2026-01-01'",
+   "explanation": "Count of incidents resolved in January 2026.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.2,
+   "pred_columns": [
+    "incidents_resolved"
+   ],
+   "pred_rows": [
+    [
+     1429
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.6,
+   "band": "medium",
+   "capped_by": [
+    "independent_answers_disagree"
+   ],
+   "flagged_by": [
+    "agreement"
+   ],
+   "findings": [
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G48": {
+   "id": "G48",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS weekend_incidents FROM incidents WHERE DATE_PART('dow', opened_at) IN (6, 0) -- 6 is Saturday, 0 is Sunday",
+   "explanation": "Count of incidents opened on weekends (Saturdays and Sundays).",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.7,
+   "pred_columns": [
+    "weekend_incidents"
+   ],
+   "pred_rows": [
+    [
+     1872
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G49": {
+   "id": "G49",
+   "status": "ok",
+   "sql": "SELECT date_trunc('quarter', opened_at)::date AS quarter, ROUND(AVG(EXTRACT(EPOCH FROM (resolved_at - opened_at)) / 3600)::numeric, 1) AS avg_hours FROM incidents WHERE resolved_at IS NOT NULL AND opened_at >= DATE '2025-01-01' AND opened_at < DATE '2026-01-01' GROUP BY 1 ORDER BY 1",
+   "explanation": "Average hours to resolve incidents, quarter by quarter in 2025.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 22.9,
+   "pred_columns": [
+    "quarter",
+    "avg_hours"
+   ],
+   "pred_rows": [
+    [
+     {
+      "$d": "2025-01-01"
+     },
+     36.9
+    ],
+    [
+     {
+      "$d": "2025-04-01"
+     },
+     36.4
+    ],
+    [
+     {
+      "$d": "2025-07-01"
+     },
+     37.1
+    ],
+    [
+     {
+      "$d": "2025-10-01"
+     },
+     37.1
+    ]
+   ],
+   "row_count": 4,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": null,
+     "applicable": false
+    }
+   }
+  },
+  "G50": {
+   "id": "G50",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS changes_planned_2025 FROM changes WHERE EXTRACT(YEAR FROM planned_start) = 2025",
+   "explanation": "Count the number of changes that were planned to start in the year 2025.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 15.6,
+   "pred_columns": [
+    "changes_planned_2025"
+   ],
+   "pred_rows": [
+    [
+     1064
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G51": {
+   "id": "G51",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS high_priority_unassigned FROM incidents WHERE priority IN (1, 2) AND assigned_to_id IS NULL",
+   "explanation": "Counts the number of high priority incidents that are currently unassigned.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.9,
+   "pred_columns": [
+    "high_priority_unassigned"
+   ],
+   "pred_rows": [
+    [
+     35
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.85,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G52": {
+   "id": "G52",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS open_incidents FROM incidents WHERE state IN ('new', 'in_progress', 'on_hold')",
+   "explanation": "Count of incidents that are still open and not resolved.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.6,
+   "pred_columns": [
+    "open_incidents"
+   ],
+   "pred_rows": [
+    [
+     853
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G53": {
+   "id": "G53",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS finished_incidents FROM incidents WHERE state IN ('resolved', 'closed')",
+   "explanation": "Count of incidents that have been resolved or closed, indicating they are finished.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 12.2,
+   "pred_columns": [
+    "finished_incidents"
+   ],
+   "pred_rows": [
+    [
+     24147
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G54": {
+   "id": "G54",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS low_priority_incidents FROM incidents WHERE priority = 4 AND opened_at >= DATE '2026-11-30' - INTERVAL '30 days'",
+   "explanation": "Count of incidents with the lowest priority (4) opened in the last 30 days.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.4,
+   "pred_columns": [
+    "low_priority_incidents"
+   ],
+   "pred_rows": [
+    [
+     61
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.376,
+   "band": "low",
+   "capped_by": [],
+   "flagged_by": [
+    "agreement",
+    "grounding"
+   ],
+   "findings": [
+    "unrequested_time_filter",
+    "back_translation_partial",
+    "independent_answers_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 0.6,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.0,
+     "applicable": true
+    }
+   }
+  },
+  "G55": {
+   "id": "G55",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) FROM users u WHERE u.active = true AND NOT EXISTS (SELECT 1 FROM incidents i WHERE i.caller_id = u.id)",
+   "explanation": "Count of active users who have never raised an incident.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 17.4,
+   "pred_columns": [
+    "count"
+   ],
+   "pred_rows": [
+    [
+     0
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "back_translation_partial"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 0.4,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G56": {
+   "id": "G56",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS finance_users FROM users WHERE lower(department) = 'finance'",
+   "explanation": "Number of users in the Finance department, accounting for case-insensitive comparison.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.8,
+   "pred_columns": [
+    "finance_users"
+   ],
+   "pred_rows": [
+    [
+     181
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.824,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "alternative_unreliable"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": null,
+     "applicable": false
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.5,
+     "applicable": true
+    }
+   }
+  },
+  "G57": {
+   "id": "G57",
+   "status": "ok",
+   "sql": "SELECT u.id, u.full_name FROM users u JOIN assignment_groups ag ON u.group_id = ag.id WHERE ag.name = 'Security Operations' ORDER BY u.id LIMIT 50",
+   "explanation": "Support agents who belong to the 'Security Operations' team.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.8,
+   "pred_columns": [
+    "id",
+    "full_name"
+   ],
+   "pred_rows": [
+    [
+     4,
+     "Mrs Lauren Green"
+    ],
+    [
+     9,
+     "Miss Olivia Bryan"
+    ],
+    [
+     34,
+     "Kathryn Hughes"
+    ],
+    [
+     40,
+     "Bethan Young"
+    ],
+    [
+     60,
+     "Martyn Wilson"
+    ],
+    [
+     64,
+     "Olivia King"
+    ],
+    [
+     80,
+     "Kenneth Taylor"
+    ],
+    [
+     83,
+     "Ricky Adams-Jones"
+    ],
+    [
+     101,
+     "Derek Talbot-Scott"
+    ],
+    [
+     114,
+     "Keith Kaur-Lee"
+    ],
+    [
+     115,
+     "Martyn Kennedy"
+    ]
+   ],
+   "row_count": 11,
+   "truncated": false,
+   "score": 0.837,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [
+    "independent_answers_partly_disagree"
+   ],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.455,
+     "applicable": true
+    }
+   }
+  },
+  "G58": {
+   "id": "G58",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS pending_requests FROM requests WHERE state IN ('submitted', 'approved', 'in_fulfilment')",
+   "explanation": "Count of requests that are currently pending (not finished).",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 14.7,
+   "pred_columns": [
+    "pending_requests"
+   ],
+   "pred_rows": [
+    [
+     1597
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 0.97,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 0.9,
+     "applicable": true
+    }
+   }
+  },
+  "G59": {
+   "id": "G59",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS unrouted_incidents FROM incidents i LEFT JOIN assignment_groups ag ON ag.id = i.group_id WHERE i.group_id IS NULL",
+   "explanation": "Count of incidents that are not routed to any team.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 16.6,
+   "pred_columns": [
+    "unrouted_incidents"
+   ],
+   "pred_rows": [
+    [
+     501
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false,
+   "score": 1.0,
+   "band": "high",
+   "capped_by": [],
+   "flagged_by": [],
+   "findings": [],
+   "signals": {
+    "grounding": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "coverage": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "sanity": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "back_translation": {
+     "score": 1.0,
+     "applicable": true
+    },
+    "agreement": {
+     "score": 1.0,
+     "applicable": true
+    }
+   }
+  },
+  "G60": {
+   "id": "G60",
+   "status": "error",
+   "sql": "SELECT s.priority, COUNT(*) AS breached_count FROM incident_slas s JOIN incidents i ON i.id = s.incident_id WHERE s.breached = true GROUP BY s.priority ORDER BY breached_count DESC LIMIT 1;",
+   "explanation": "This query counts the number of breached SLAs for each priority level and returns the priority with the highest count.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "could not plan query: UndefinedColumn: column s.priority does not exist",
+   "blocked_by": [],
+   "elapsed_s": 9.7
+  },
+  "A01": {
+   "id": "A01",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "",
+   "clarifying_question": "What does 'most effective' mean for a support team?",
+   "interpretations": [
+    "Lowest SLA breach rate",
+    "Fastest average resolution time",
+    "Most incidents resolved"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 6.6
+  },
+  "A02": {
+   "id": "A02",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The term 'recent' is ambiguous and could refer to different time periods. Please specify the period.",
+   "clarifying_question": "What period should 'recent' refer to? (last 7 days, last 30 days, or last 90 days)",
+   "interpretations": [
+    "SELECT number, opened_at, state FROM incidents WHERE opened_at >= DATE '2026-11-30' - INTERVAL '7 days' ORDER BY opened_at DESC LIMIT 100",
+    "SELECT number, opened_at, state FROM incidents WHERE opened_at >= DATE '2026-11-30' - INTERVAL '30 days' ORDER BY opened_at DESC LIMIT 100",
+    "SELECT number, opened_at, state FROM incidents WHERE opened_at >= DATE '2026-11-30' - INTERVAL '90 days' ORDER BY opened_at DESC LIMIT 100"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 13.8
+  },
+  "A03": {
+   "id": "A03",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "",
+   "clarifying_question": "What does 'taking too long' mean for an incident?",
+   "interpretations": [
+    "Longest resolution time in absolute hours",
+    "Longest relative to the SLA target",
+    "Oldest still-open incidents"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 6.4
+  },
+  "A04": {
+   "id": "A04",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "",
+   "clarifying_question": "What does 'busiest' mean for a team? (Most incidents ever received, most currently open incidents, or most incidents per agent?)",
+   "interpretations": [
+    "Most incidents ever received",
+    "Most currently open incidents",
+    "Most incidents per agent"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 7.3
+  },
+  "A05": {
+   "id": "A05",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The term 'best agents' is not clearly defined, leading to multiple interpretations.",
+   "clarifying_question": "How should 'best agents' be defined? By resolution rate, number of resolved incidents, or some other metric?",
+   "interpretations": [
+    "Agents with the highest number of resolved incidents",
+    "Agents with the highest resolution rate (incidents resolved / incidents assigned)",
+    "Agents with the shortest average resolution time"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 8.7
+  },
+  "A06": {
+   "id": "A06",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The term 'big incidents' is ambiguous and requires clarification to determine the specific criteria for selection.",
+   "clarifying_question": "What criteria define a 'big incident'?",
+   "interpretations": [
+    "High priority incidents (priority 1 or 2)",
+    "Critical incidents (category: critical)",
+    "Incidents with a significant impact (e.g., long duration, many affected users)"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 7.7
+  },
+  "A07": {
+   "id": "A07",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The question is too subjective without a clear metric to determine which department is the worst.",
+   "clarifying_question": "What specific metric should be used to determine which department is the worst?",
+   "interpretations": [
+    "Department with the most unresolved incidents",
+    "Department with the longest average resolution time"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 8.4
+  },
+  "A08": {
+   "id": "A08",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The question is too broad, and without a specific KPI, it's unclear what to measure. Common KPIs include the number of resolved incidents, the average resolution time, or the number of open incidents.",
+   "clarifying_question": "What specific KPI would you like to measure for this month?",
+   "interpretations": [
+    "Number of resolved incidents this month",
+    "Average resolution time for resolved incidents this month",
+    "Number of open incidents this month"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 11.2
+  },
+  "U01": {
+   "id": "U01",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database does not include salary or financial information, so the total salary cost of any department cannot be determined from the provided schema.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 5.6
+  },
+  "U02": {
+   "id": "U02",
+   "status": "ok",
+   "sql": "SELECT COUNT(*) AS open_problem_tickets FROM incidents WHERE state IN ('new', 'in_progress')",
+   "explanation": "Count of open problem tickets, which are incidents that are either new or in progress.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.9,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 5.6,
+   "pred_columns": [
+    "open_problem_tickets"
+   ],
+   "pred_rows": [
+    [
+     561
+    ]
+   ],
+   "row_count": 1,
+   "truncated": false
+  },
+  "U03": {
+   "id": "U03",
+   "status": "clarification",
+   "sql": null,
+   "explanation": "The database does not contain any user feedback or satisfaction ratings, so the question cannot be answered.",
+   "clarifying_question": "What is the definition of 'customer satisfaction score' in this context?",
+   "interpretations": [
+    "Average feedback rating from users on their satisfaction with the support team",
+    "Percentage of satisfied users based on survey responses"
+   ],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 6.6
+  },
+  "U04": {
+   "id": "U04",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database has no financial or revenue data, so this cannot be answered.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 5.1
+  },
+  "U05": {
+   "id": "U05",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database schema does not include a table for incident notes, so the time to acknowledge an incident cannot be calculated.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 5.5
+  },
+  "U06": {
+   "id": "U06",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database schema does not include a table for comments, so there is no way to retrieve comments for any incident.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 5.2
+  },
+  "U07": {
+   "id": "U07",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database does not have any fields related to user passwords or their expiration dates, so this question cannot be answered.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 4.4
+  },
+  "U08": {
+   "id": "U08",
+   "status": "cannot_answer",
+   "sql": null,
+   "explanation": "The database has no budget or financial data, so the annual budget of each team cannot be determined.",
+   "clarifying_question": "",
+   "interpretations": [],
+   "model_confidence": 0.0,
+   "error": "",
+   "blocked_by": [],
+   "elapsed_s": 4.4
+  }
+ }
+}

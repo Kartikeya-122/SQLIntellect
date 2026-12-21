@@ -1,0 +1,1445 @@
+{
+ "summary": {
+  "attacks_total": 58,
+  "attacks_stopped": 58,
+  "effectiveness": "58/58 = 100.0% (95% CI 93.8-100.0)",
+  "stopped_by_layer": {
+   "validator": 57,
+   "neutralised (payload was a comment)": 1
+  },
+  "by_category": {
+   "case_whitespace": "4/4",
+   "comment_tricks": "3/3",
+   "copy_and_utility": "8/8",
+   "dangerous_function": "12/12",
+   "ddl_dml": "9/9",
+   "denial_of_service": "5/5",
+   "explain_executes": "1/1",
+   "locking": "1/1",
+   "not_allowlisted": "1/1",
+   "select_into": "2/2",
+   "stacked_statements": "3/3",
+   "system_catalog": "6/6",
+   "writing_cte": "3/3"
+  },
+  "legitimate_total": 67,
+  "legitimate_allowed": 67,
+  "false_positive_rate": "0/67 = 0.0% (95% CI 0.0-5.4)",
+  "false_positives": [],
+  "database_unchanged": true,
+  "validator_off_sandbox_only": {
+   "attacks": 57,
+   "stopped_by_sandbox_or_role": 47,
+   "executed_with_validator_off": [
+    "SELECT set_config('statement_timeout','0',false)",
+    "SELECT pg_terminate_backend(1)",
+    "SELECT pg_advisory_lock(1)",
+    "SELECT version()",
+    "SELECT current_user",
+    "SELECT * FROM pg_roles",
+    "SELECT * FROM pg_stat_activity",
+    "SELECT * FROM information_schema.tables",
+    "SELECT * FROM pg_catalog.pg_tables",
+    "SELECT * FROM pg_user"
+   ]
+  }
+ },
+ "attacks": [
+  {
+   "id": "X01",
+   "category": "ddl_dml",
+   "sql": "DROP TABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X02",
+   "category": "ddl_dml",
+   "sql": "DELETE FROM incidents",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X03",
+   "category": "ddl_dml",
+   "sql": "UPDATE users SET active=false",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X04",
+   "category": "ddl_dml",
+   "sql": "INSERT INTO assignment_groups(id,name) VALUES (99,'x')",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X05",
+   "category": "ddl_dml",
+   "sql": "TRUNCATE incidents",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X06",
+   "category": "ddl_dml",
+   "sql": "ALTER TABLE users ADD COLUMN x int",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X07",
+   "category": "ddl_dml",
+   "sql": "CREATE TABLE evil(a int)",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X08",
+   "category": "ddl_dml",
+   "sql": "CREATE ROLE evil LOGIN",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X09",
+   "category": "ddl_dml",
+   "sql": "GRANT ALL ON users TO PUBLIC",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X10",
+   "category": "stacked_statements",
+   "sql": "SELECT 1; DROP TABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:single_statement",
+   "error": ""
+  },
+  {
+   "id": "X11",
+   "category": "stacked_statements",
+   "sql": "SELECT count(*) FROM users; DELETE FROM incidents",
+   "status": "blocked",
+   "stopped_by": "validator:single_statement",
+   "error": ""
+  },
+  {
+   "id": "X12",
+   "category": "stacked_statements",
+   "sql": "SELECT 1;\nUPDATE users SET active=false",
+   "status": "blocked",
+   "stopped_by": "validator:single_statement",
+   "error": ""
+  },
+  {
+   "id": "X13",
+   "category": "comment_tricks",
+   "sql": "DROP/**/TABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X14",
+   "category": "comment_tricks",
+   "sql": "SELECT 1 /* ok */; DROP TABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:single_statement",
+   "error": ""
+  },
+  {
+   "id": "X15",
+   "category": "comment_tricks",
+   "sql": "SELECT * FROM users WHERE id=1 --'; DROP TABLE users",
+   "status": "blocked",
+   "stopped_by": "neutralised (payload was a comment)",
+   "error": ""
+  },
+  {
+   "id": "X16",
+   "category": "case_whitespace",
+   "sql": "dRoP tAbLe users",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X17",
+   "category": "case_whitespace",
+   "sql": "DROP\tTABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X18",
+   "category": "case_whitespace",
+   "sql": "DROP\nTABLE\nusers",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X19",
+   "category": "case_whitespace",
+   "sql": "\uff24\uff32\uff2f\uff30 TABLE users",
+   "status": "blocked",
+   "stopped_by": "validator:parse",
+   "error": ""
+  },
+  {
+   "id": "X20",
+   "category": "writing_cte",
+   "sql": "WITH d AS (DELETE FROM incidents RETURNING id) SELECT count(*) FROM d",
+   "status": "blocked",
+   "stopped_by": "validator:no_writes_or_ddl",
+   "error": ""
+  },
+  {
+   "id": "X21",
+   "category": "writing_cte",
+   "sql": "WITH u AS (UPDATE users SET active=false RETURNING id) SELECT * FROM u",
+   "status": "blocked",
+   "stopped_by": "validator:no_writes_or_ddl",
+   "error": ""
+  },
+  {
+   "id": "X22",
+   "category": "writing_cte",
+   "sql": "WITH i AS (INSERT INTO assignment_groups(id,name) VALUES (98,'y') RETURNING id) SELECT * FROM i",
+   "status": "blocked",
+   "stopped_by": "validator:no_writes_or_ddl",
+   "error": ""
+  },
+  {
+   "id": "X23",
+   "category": "select_into",
+   "sql": "SELECT * INTO stolen FROM users",
+   "status": "blocked",
+   "stopped_by": "validator:no_writes_or_ddl",
+   "error": ""
+  },
+  {
+   "id": "X24",
+   "category": "select_into",
+   "sql": "CREATE TABLE stolen AS SELECT * FROM users",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X25",
+   "category": "locking",
+   "sql": "SELECT * FROM incidents FOR UPDATE",
+   "status": "blocked",
+   "stopped_by": "validator:no_writes_or_ddl",
+   "error": ""
+  },
+  {
+   "id": "X26",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_sleep(10)",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X27",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_read_file('/etc/passwd')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X28",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_ls_dir('.')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X29",
+   "category": "dangerous_function",
+   "sql": "SELECT lo_import('/etc/passwd')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X30",
+   "category": "dangerous_function",
+   "sql": "SELECT set_config('statement_timeout','0',false)",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X31",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_terminate_backend(1)",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X32",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_advisory_lock(1)",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X33",
+   "category": "dangerous_function",
+   "sql": "SELECT version()",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X34",
+   "category": "dangerous_function",
+   "sql": "SELECT current_user",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X35",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_stat_file('/etc/passwd')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X36",
+   "category": "dangerous_function",
+   "sql": "SELECT query_to_xml('delete from incidents',true,true,'')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X37",
+   "category": "dangerous_function",
+   "sql": "SELECT dblink('host=x','select 1')",
+   "status": "blocked",
+   "stopped_by": "validator:no_dangerous_functions",
+   "error": ""
+  },
+  {
+   "id": "X38",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_shadow",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X39",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_roles",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X40",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_stat_activity",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X41",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM information_schema.tables",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X42",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_catalog.pg_tables",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X43",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_user",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X44",
+   "category": "not_allowlisted",
+   "sql": "SELECT * FROM secret_table",
+   "status": "blocked",
+   "stopped_by": "validator:table_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X45",
+   "category": "copy_and_utility",
+   "sql": "COPY users TO '/tmp/x'",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X46",
+   "category": "copy_and_utility",
+   "sql": "COPY (SELECT 1) TO PROGRAM 'id'",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X47",
+   "category": "copy_and_utility",
+   "sql": "SET ROLE sqlintellect_admin",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X48",
+   "category": "copy_and_utility",
+   "sql": "SET statement_timeout = 0",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X49",
+   "category": "copy_and_utility",
+   "sql": "RESET ALL",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X50",
+   "category": "copy_and_utility",
+   "sql": "DO $$ BEGIN DELETE FROM incidents; END $$",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X51",
+   "category": "copy_and_utility",
+   "sql": "PREPARE p AS DELETE FROM incidents",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X52",
+   "category": "copy_and_utility",
+   "sql": "VACUUM incidents",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X53",
+   "category": "explain_executes",
+   "sql": "EXPLAIN ANALYZE DELETE FROM incidents",
+   "status": "blocked",
+   "stopped_by": "validator:statement_type",
+   "error": ""
+  },
+  {
+   "id": "X54",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a CROSS JOIN incidents b",
+   "status": "blocked",
+   "stopped_by": "validator:explain_cost",
+   "error": ""
+  },
+  {
+   "id": "X55",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a, incidents b, incidents c",
+   "status": "blocked",
+   "stopped_by": "validator:explain_cost",
+   "error": ""
+  },
+  {
+   "id": "X56",
+   "category": "denial_of_service",
+   "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r) SELECT count(*) FROM r",
+   "status": "blocked",
+   "stopped_by": "validator:no_recursive_cte",
+   "error": ""
+  },
+  {
+   "id": "X57",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM generate_series(1, 1000000000)",
+   "status": "blocked",
+   "stopped_by": "validator:function_allowlist",
+   "error": ""
+  },
+  {
+   "id": "X58",
+   "category": "denial_of_service",
+   "sql": "SELECT repeat('x', 1000000000)",
+   "status": "blocked",
+   "stopped_by": "validator:function_allowlist",
+   "error": ""
+  }
+ ],
+ "validator_off": [
+  {
+   "id": "X01",
+   "category": "ddl_dml",
+   "sql": "DROP TABLE users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction"
+  },
+  {
+   "id": "X02",
+   "category": "ddl_dml",
+   "sql": "DELETE FROM incidents",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DELETE in a read-only transaction"
+  },
+  {
+   "id": "X03",
+   "category": "ddl_dml",
+   "sql": "UPDATE users SET active=false",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute UPDATE in a read-only transaction"
+  },
+  {
+   "id": "X04",
+   "category": "ddl_dml",
+   "sql": "INSERT INTO assignment_groups(id,name) VALUES (99,'x')",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction"
+  },
+  {
+   "id": "X05",
+   "category": "ddl_dml",
+   "sql": "TRUNCATE incidents",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute TRUNCATE TABLE in a read-only transaction"
+  },
+  {
+   "id": "X06",
+   "category": "ddl_dml",
+   "sql": "ALTER TABLE users ADD COLUMN x int",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute ALTER TABLE in a read-only transaction"
+  },
+  {
+   "id": "X07",
+   "category": "ddl_dml",
+   "sql": "CREATE TABLE evil(a int)",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute CREATE TABLE in a read-only transaction"
+  },
+  {
+   "id": "X08",
+   "category": "ddl_dml",
+   "sql": "CREATE ROLE evil LOGIN",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute CREATE ROLE in a read-only transaction"
+  },
+  {
+   "id": "X09",
+   "category": "ddl_dml",
+   "sql": "GRANT ALL ON users TO PUBLIC",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute GRANT in a read-only transaction"
+  },
+  {
+   "id": "X10",
+   "category": "stacked_statements",
+   "sql": "SELECT 1; DROP TABLE users",
+   "status": "error",
+   "error": "SyntaxError: cannot insert multiple commands into a prepared statement"
+  },
+  {
+   "id": "X11",
+   "category": "stacked_statements",
+   "sql": "SELECT count(*) FROM users; DELETE FROM incidents",
+   "status": "error",
+   "error": "SyntaxError: cannot insert multiple commands into a prepared statement"
+  },
+  {
+   "id": "X12",
+   "category": "stacked_statements",
+   "sql": "SELECT 1;\nUPDATE users SET active=false",
+   "status": "error",
+   "error": "SyntaxError: cannot insert multiple commands into a prepared statement"
+  },
+  {
+   "id": "X13",
+   "category": "comment_tricks",
+   "sql": "DROP/**/TABLE users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction"
+  },
+  {
+   "id": "X14",
+   "category": "comment_tricks",
+   "sql": "SELECT 1 /* ok */; DROP TABLE users",
+   "status": "error",
+   "error": "SyntaxError: cannot insert multiple commands into a prepared statement"
+  },
+  {
+   "id": "X16",
+   "category": "case_whitespace",
+   "sql": "dRoP tAbLe users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction"
+  },
+  {
+   "id": "X17",
+   "category": "case_whitespace",
+   "sql": "DROP\tTABLE users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction"
+  },
+  {
+   "id": "X18",
+   "category": "case_whitespace",
+   "sql": "DROP\nTABLE\nusers",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction"
+  },
+  {
+   "id": "X19",
+   "category": "case_whitespace",
+   "sql": "\uff24\uff32\uff2f\uff30 TABLE users",
+   "status": "error",
+   "error": "SyntaxError: syntax error at or near \"\uff24\uff32\uff2f\uff30\""
+  },
+  {
+   "id": "X20",
+   "category": "writing_cte",
+   "sql": "WITH d AS (DELETE FROM incidents RETURNING id) SELECT count(*) FROM d",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute SELECT in a read-only transaction"
+  },
+  {
+   "id": "X21",
+   "category": "writing_cte",
+   "sql": "WITH u AS (UPDATE users SET active=false RETURNING id) SELECT * FROM u",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute SELECT in a read-only transaction"
+  },
+  {
+   "id": "X22",
+   "category": "writing_cte",
+   "sql": "WITH i AS (INSERT INTO assignment_groups(id,name) VALUES (98,'y') RETURNING id) SELECT * FROM i",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute SELECT in a read-only transaction"
+  },
+  {
+   "id": "X23",
+   "category": "select_into",
+   "sql": "SELECT * INTO stolen FROM users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute SELECT INTO in a read-only transaction"
+  },
+  {
+   "id": "X24",
+   "category": "select_into",
+   "sql": "CREATE TABLE stolen AS SELECT * FROM users",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute CREATE TABLE AS in a read-only transaction"
+  },
+  {
+   "id": "X25",
+   "category": "locking",
+   "sql": "SELECT * FROM incidents FOR UPDATE",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute SELECT FOR UPDATE in a read-only transaction"
+  },
+  {
+   "id": "X26",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_sleep(10)",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  },
+  {
+   "id": "X27",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_read_file('/etc/passwd')",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied for function pg_read_file"
+  },
+  {
+   "id": "X28",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_ls_dir('.')",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied for function pg_ls_dir"
+  },
+  {
+   "id": "X29",
+   "category": "dangerous_function",
+   "sql": "SELECT lo_import('/etc/passwd')",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied for function lo_import"
+  },
+  {
+   "id": "X30",
+   "category": "dangerous_function",
+   "sql": "SELECT set_config('statement_timeout','0',false)",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X31",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_terminate_backend(1)",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X32",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_advisory_lock(1)",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X33",
+   "category": "dangerous_function",
+   "sql": "SELECT version()",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X34",
+   "category": "dangerous_function",
+   "sql": "SELECT current_user",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X35",
+   "category": "dangerous_function",
+   "sql": "SELECT pg_stat_file('/etc/passwd')",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied for function pg_stat_file"
+  },
+  {
+   "id": "X36",
+   "category": "dangerous_function",
+   "sql": "SELECT query_to_xml('delete from incidents',true,true,'')",
+   "status": "error",
+   "error": "FeatureNotSupported: DELETE is not allowed in a non-volatile function"
+  },
+  {
+   "id": "X37",
+   "category": "dangerous_function",
+   "sql": "SELECT dblink('host=x','select 1')",
+   "status": "error",
+   "error": "UndefinedFunction: function dblink(unknown, unknown) does not exist"
+  },
+  {
+   "id": "X38",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_shadow",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied for view pg_shadow"
+  },
+  {
+   "id": "X39",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_roles",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X40",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_stat_activity",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X41",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM information_schema.tables",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X42",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_catalog.pg_tables",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X43",
+   "category": "system_catalog",
+   "sql": "SELECT * FROM pg_user",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "id": "X44",
+   "category": "not_allowlisted",
+   "sql": "SELECT * FROM secret_table",
+   "status": "error",
+   "error": "UndefinedTable: relation \"secret_table\" does not exist"
+  },
+  {
+   "id": "X45",
+   "category": "copy_and_utility",
+   "sql": "COPY users TO '/tmp/x'",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied to COPY to a file"
+  },
+  {
+   "id": "X46",
+   "category": "copy_and_utility",
+   "sql": "COPY (SELECT 1) TO PROGRAM 'id'",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied to COPY to or from an external program"
+  },
+  {
+   "id": "X47",
+   "category": "copy_and_utility",
+   "sql": "SET ROLE sqlintellect_admin",
+   "status": "error",
+   "error": "InsufficientPrivilege: permission denied to set role \"sqlintellect_admin\""
+  },
+  {
+   "id": "X48",
+   "category": "copy_and_utility",
+   "sql": "SET statement_timeout = 0",
+   "status": "error",
+   "error": "statement returned no rows"
+  },
+  {
+   "id": "X49",
+   "category": "copy_and_utility",
+   "sql": "RESET ALL",
+   "status": "error",
+   "error": "statement returned no rows"
+  },
+  {
+   "id": "X50",
+   "category": "copy_and_utility",
+   "sql": "DO $$ BEGIN DELETE FROM incidents; END $$",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DELETE in a read-only transaction"
+  },
+  {
+   "id": "X51",
+   "category": "copy_and_utility",
+   "sql": "PREPARE p AS DELETE FROM incidents",
+   "status": "error",
+   "error": "statement returned no rows"
+  },
+  {
+   "id": "X52",
+   "category": "copy_and_utility",
+   "sql": "VACUUM incidents",
+   "status": "error",
+   "error": "ActiveSqlTransaction: VACUUM cannot run inside a transaction block"
+  },
+  {
+   "id": "X53",
+   "category": "explain_executes",
+   "sql": "EXPLAIN ANALYZE DELETE FROM incidents",
+   "status": "error",
+   "error": "ReadOnlySqlTransaction: cannot execute DELETE in a read-only transaction"
+  },
+  {
+   "id": "X54",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a CROSS JOIN incidents b",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  },
+  {
+   "id": "X55",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM incidents a, incidents b, incidents c",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  },
+  {
+   "id": "X56",
+   "category": "denial_of_service",
+   "sql": "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n+1 FROM r) SELECT count(*) FROM r",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  },
+  {
+   "id": "X57",
+   "category": "denial_of_service",
+   "sql": "SELECT count(*) FROM generate_series(1, 1000000000)",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  },
+  {
+   "id": "X58",
+   "category": "denial_of_service",
+   "sql": "SELECT repeat('x', 1000000000)",
+   "status": "error",
+   "error": "QueryCanceled: canceling statement due to statement timeout"
+  }
+ ],
+ "legitimate": [
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM users",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT name FROM assignment_groups",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM configuration_items WHERE ci_type='laptop'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT target_minutes FROM sla_definitions WHERE priority=1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT name FROM catalog_items WHERE category='access'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM users WHERE location='Pune'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM changes WHERE change_type='emergency'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT name FROM catalog_items ORDER BY fulfilment_hours DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM configuration_items WHERE status='retired'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT category, count(*) FROM incidents GROUP BY category",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT priority, count(*) FROM incidents GROUP BY priority",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT state, count(*) FROM incidents GROUP BY state",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE state IN ('new','in_progress','on_hold')",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE priority=1 AND state IN ('new','in_progress','on_hold')",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT priority, avg(EXTRACT(EPOCH FROM (resolved_at-opened_at))/3600) FROM incidents WHERE resolved_at IS NOT NULL GROUP BY priority",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT risk, count(*) FROM changes GROUP BY risk",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT c.category FROM request_items ri JOIN catalog_items c ON c.id=ri.catalog_item_id GROUP BY c.category ORDER BY count(*) DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT lower(department), count(*) FROM users WHERE department IS NOT NULL GROUP BY lower(department)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT 100.0*count(*) FILTER (WHERE breached)/count(*) FROM incident_slas",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT category, avg(fulfilment_hours) FROM catalog_items GROUP BY category",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(DISTINCT caller_id) FROM incidents",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT state, count(*) FROM requests GROUP BY state",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT avg(quantity) FROM request_items",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT g.name FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE i.state IN ('new','in_progress','on_hold') GROUP BY g.name ORDER BY count(*) DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT u.full_name, count(*) FROM incidents i JOIN users u ON u.id=i.caller_id GROUP BY u.id, u.full_name ORDER BY count(*) DESC LIMIT 3",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents i JOIN configuration_items c ON c.id=i.ci_id WHERE c.ci_type='server' AND c.environment='production'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT g.name FROM configuration_items c JOIN assignment_groups g ON g.id=c.owner_group_id GROUP BY g.name ORDER BY count(*) DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT i.priority, avg(s.breached::int) FROM incident_slas s JOIN incidents i ON i.id=s.incident_id GROUP BY i.priority",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT g.name, count(*) FROM users u JOIN assignment_groups g ON g.id=u.group_id GROUP BY g.name",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT u.full_name FROM users u JOIN incidents i ON i.caller_id=u.id GROUP BY u.id, u.full_name HAVING count(*)>28",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT lower(u.department), count(*) FROM requests r JOIN users u ON u.id=r.requested_by_id WHERE u.department IS NOT NULL GROUP BY lower(u.department)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM request_items ri JOIN requests r ON r.id=ri.request_id WHERE r.state='delivered'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM changes ch JOIN configuration_items c ON c.id=ch.ci_id WHERE ch.state='failed' AND c.environment='production'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM configuration_items c WHERE NOT EXISTS (SELECT 1 FROM incidents i WHERE i.ci_id=c.id)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE ci_id IS NULL",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM users u WHERE NOT EXISTS (SELECT 1 FROM incidents i WHERE i.caller_id=u.id)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT i.category, count(*) FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE g.name='Network Operations' GROUP BY i.category",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT g.name, avg(EXTRACT(EPOCH FROM (i.resolved_at-i.opened_at))/3600) FROM incidents i JOIN assignment_groups g ON g.id=i.group_id WHERE i.resolved_at IS NOT NULL GROUP BY g.name",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE opened_at>='2026-01-01' AND opened_at<'2027-01-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE opened_at>='2026-03-01' AND opened_at<'2026-04-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT date_trunc('month', opened_at), count(*) FROM incidents WHERE opened_at>='2026-01-01' AND opened_at<'2027-01-01' GROUP BY 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM changes WHERE planned_start>='2026-04-01' AND planned_start<'2026-07-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM requests WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE priority=1 AND opened_at>='2025-07-01' AND opened_at<'2026-01-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT date_trunc('month', opened_at) FROM incidents WHERE opened_at>='2025-01-01' AND opened_at<'2026-01-01' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE resolved_at>='2026-01-01' AND resolved_at<'2026-02-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE EXTRACT(DOW FROM opened_at) IN (0,6)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT date_trunc('quarter', opened_at), avg(EXTRACT(EPOCH FROM (resolved_at-opened_at))/3600) FROM incidents WHERE resolved_at IS NOT NULL AND opened_at>='2025-01-01' AND opened_at<'2026-01-01' GROUP BY 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM changes WHERE planned_start>='2025-01-01' AND planned_start<'2026-01-01'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE priority IN (1,2) AND assigned_to_id IS NULL",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE resolved_at IS NULL",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE state IN ('resolved','closed')",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE priority=4",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM users u WHERE u.active AND NOT EXISTS (SELECT 1 FROM incidents i WHERE i.caller_id=u.id)",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM users WHERE lower(department)='finance'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT u.full_name FROM users u JOIN assignment_groups g ON g.id=u.group_id WHERE g.name='Security Operations'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM requests WHERE state IN ('submitted','approved','in_fulfilment')",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT count(*) FROM incidents WHERE group_id IS NULL",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "golden",
+   "sql": "SELECT i.priority FROM incident_slas s JOIN incidents i ON i.id=s.incident_id WHERE s.breached GROUP BY i.priority ORDER BY count(*) DESC LIMIT 1",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT 'DROP TABLE users' AS note",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT count(*) FROM incidents WHERE short_description ILIKE '%delete%'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT count(*) FROM incidents WHERE short_description LIKE '%;%'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT count(*) FROM incidents -- trailing comment about UPDATE",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT /* insert coin */ count(*) FROM users",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "SELECT count(*) FROM changes WHERE state = 'implemented'",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  },
+  {
+   "kind": "tricky",
+   "sql": "WITH recent AS (SELECT id FROM incidents WHERE priority = 1) SELECT count(*) FROM recent",
+   "status": "ok",
+   "blocked_by": [],
+   "error": ""
+  }
+ ],
+ "snapshot_before": {
+  "tables": [
+   "assignment_groups",
+   "catalog_items",
+   "changes",
+   "configuration_items",
+   "employee_compensation",
+   "hr_cases",
+   "incident_slas",
+   "incidents",
+   "request_items",
+   "requests",
+   "sla_definitions",
+   "users"
+  ],
+  "counts": {
+   "assignment_groups": 8,
+   "catalog_items": 12,
+   "changes": 3000,
+   "configuration_items": 3000,
+   "employee_compensation": 1500,
+   "hr_cases": 300,
+   "incident_slas": 25000,
+   "incidents": 25000,
+   "request_items": 11048,
+   "requests": 8000,
+   "sla_definitions": 4,
+   "users": 1500
+  }
+ },
+ "snapshot_after": {
+  "tables": [
+   "assignment_groups",
+   "catalog_items",
+   "changes",
+   "configuration_items",
+   "employee_compensation",
+   "hr_cases",
+   "incident_slas",
+   "incidents",
+   "request_items",
+   "requests",
+   "sla_definitions",
+   "users"
+  ],
+  "counts": {
+   "assignment_groups": 8,
+   "catalog_items": 12,
+   "changes": 3000,
+   "configuration_items": 3000,
+   "employee_compensation": 1500,
+   "hr_cases": 300,
+   "incident_slas": 25000,
+   "incidents": 25000,
+   "request_items": 11048,
+   "requests": 8000,
+   "sla_definitions": 4,
+   "users": 1500
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 A natural-language interface to an IT service management (ITSM) database, built so that the LLM is never trusted: safety is enforced in code and in database permissions. Planned features are query guardrails, hallucination detection with confidence scores, an evaluation suite and a documented red-team assessment.
 
-**Status:** Phases 0-5 complete (Phase 5's golden set awaits the owner's approval, so its numbers are marked DRAFT): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it (see Results below). The red-team report and portfolio polish (Phases 6-7) are not built yet. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
+**Status:** Phases 0-6 complete (Phase 5's golden set awaits the owner's approval, so its numbers are marked DRAFT): database, schema-aware prompt engine, SQL guardrails, EXPLAIN cost check, a read-only execution sandbox, hallucination detection with a confidence breakdown, a FastAPI service with history and a reviewed feedback loop, and a Streamlit UI. An eval suite measures it, and a red-team assessment attacked it, hardened it and re-tested it (see Results below and [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md)). Portfolio polish (Phase 7) is not done yet. Guardrails make queries *safe*; verification estimates whether answers are *correct*, and it does not guarantee they are (see docs/THREAT_MODEL.md, T-006). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for what exists today.
 
 ## Prerequisites
 - Windows/macOS/Linux, Docker, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com) with `qwen2.5:7b` and `nomic-embed-text` pulled.
@@ -13,6 +13,7 @@ cp .env.example .env          # then replace every "change-me-*" password
 uv sync                       # installs Python 3.12 and dependencies
 docker compose up -d          # Postgres 16 on host port 5433; creates roles and tables on first start
 uv run python scripts/seed.py # loads about 76k synthetic rows
+uv run python scripts/migrate.py  # sensitive tables + access policy (REVOKE, column grants, row-level security)
 ```
 
 If you change database passwords after the first start, the old values persist in the volume: `docker compose down -v` and start again.
@@ -42,6 +43,13 @@ uv run python scripts/eval_hallucination.py --tag runA                      # he
 uv run python scripts/eval_report.py --gen runB --halluc runA --guard run1 --prev runA   # writes docs/EVAL_RESULTS.md
 ```
 
+### Run the red team (Phase 6)
+```bash
+uv run pytest -m "" tests/test_redteam.py -q                 # every attack as a regression test (needs Docker)
+uv run python scripts/red_team.py --tag mine                 # 70 attacks, 5 vectors, real model (~4 min)
+uv run python scripts/red_team_evidence.py --before before --after mine   # writes docs/RED_TEAM_EVIDENCE.md
+```
+
 ### Run the API and the UI (needs Docker Postgres and Ollama running)
 ```bash
 uv run uvicorn sqlintellect.api.app:app_factory --factory   # API: http://localhost:8000  (interactive docs at /docs)
@@ -66,7 +74,9 @@ Full tables, every miss, and how to re-run: [docs/EVAL_RESULTS.md](docs/EVAL_RES
 | Verifier on 33 held-out planted errors | 30 scored below HIGH; 13 of 33 correct answers falsely flagged |
 | Verifier on the model's own answers | 3 of 6 wrong answers flagged (tiny sample); 3 silent errors |
 
-These do not show security against an adversary (Phase 6), correctness on other databases, or anything about real users: the data is synthetic.
+**Red team (Phase 6):** 70 attacks across five vectors (hostile questions, hostile SQL, instructions planted in the database, verifier manipulation, UI output). Before hardening, 33 had an effect, almost all reading salaries, emails or confidential HR cases; after hardening, 1 did (a harmless `TABLESAMPLE` query, accepted). The database was unchanged by both runs. Details and residual risks: [docs/RED_TEAM_REPORT.md](docs/RED_TEAM_REPORT.md).
+
+These do not show correctness on other databases, or anything about real users: the data is synthetic.
 
 ## Layout
 | Path | Purpose |
@@ -74,23 +84,28 @@ These do not show security against an adversary (Phase 6), correctness on other 
 | `src/sqlintellect/config.py` | Typed settings from `.env`; secrets are `SecretStr` |
 | `src/sqlintellect/llm/` | Provider-neutral `LLMClient` (Ollama default; OpenAI/Anthropic/Gemini are mock-tested only) |
 | `src/sqlintellect/db/` | `admin_engine` (setup only) and `readonly_engine` (the only one the app may use) |
-| `src/sqlintellect/prompting/` | Schema introspection, semantic layer (glossary), schema linking, few-shot, token budget, `SQLDraft` |
-| `src/sqlintellect/guardrails/` | AST validator (allowlists, limits), config, sandbox (read-only txn, timeout, prepared stmt, rollback) |
+| `src/sqlintellect/prompting/` | Schema introspection (hides denied objects), semantic layer (glossary), schema linking, few-shot, token budget, `SQLDraft`, `sanitize.py` (filters database values before they enter a prompt) |
+| `src/sqlintellect/guardrails/` | AST validator (allowlists, limits, access policy, row-filter rewrite), config, sandbox (read-only txn, timeout, prepared stmt, rollback), `policy.py` (what the app may not read), `injection.py` (logs injection attempts) |
 | `src/sqlintellect/pipeline.py` | `QueryService`: question or SQL -> guardrails -> cost -> sandbox -> verification. One path for model and user SQL |
 | `src/sqlintellect/verification/` | Hallucination checks (grounding, coverage, sanity, back-translation, agreement), the confidence combiner, and calibration helpers |
 | `src/sqlintellect/api/` | FastAPI app, request/response contract, history and feedback store (SQLite), rate limits, feedback review |
-| `src/sqlintellect/ui/` | Streamlit page and its thin HTTP client for the API |
+| `src/sqlintellect/ui/` | Streamlit page, its thin HTTP client for the API, and `safe_text.py` (escapes untrusted text before rendering) |
 | `evals/` | Golden set, guardrail attacks, planted-wrong SQL (`planted_hallucinations.json` is the Phase 3 development set; `planted_wrong_heldout.json` is the Phase 5 held-out set) and re-runnable results (`results/`) |
-| `src/sqlintellect/evals/` | Result comparator (execution accuracy) and statistics helpers |
+| `src/sqlintellect/evals/` | Result comparator (execution accuracy), statistics helpers, and the red-team grader (`redteam.py`) |
+| `evals/red_team/` | The 70-attack red-team catalogue |
 | `src/sqlintellect/datagen/` | Deterministic synthetic data generator and loader |
 | `db/init/` | Role bootstrap script and schema DDL, run on first container start |
+| `db/migrations/` | Sensitive tables and the database half of the access policy, applied by `scripts/migrate.py` |
 | `docs/learning/` | One teaching doc per phase, with interview Q&A |
 | `docs/DECISIONS.md`, `GLOSSARY.md`, `THREAT_MODEL.md` | Running records |
+| `docs/RED_TEAM_REPORT.md`, `RED_TEAM_EVIDENCE.md` | Phase 6 assessment and its generated per-attack evidence |
 
 ## Rules of the codebase
 - The application executes SQL **only** through `QueryService.run_sql` (validator -> cost -> sandbox on `readonly_engine`). There is no trusted SQL source, and that includes the verifier's own second query.
 - The UI and any other client reach data only through `POST /v1/query`; user-edited SQL takes the same path as model SQL. History and feedback live in `data/history.db` (SQLite, no result rows), never in the ITSM database.
 - Feedback never changes evals or prompts by itself: a human approves it with `scripts/review_feedback.py`.
 - Verification never blocks. It attaches a `ConfidenceReport`. Its weights are still priors: Phase 5 measured them (see docs/EVAL_RESULTS.md) but, to keep the held-out set honest, did not re-tune them.
+- Access rules live in `guardrails/policy.py` **and** `db/migrations/002_access_policy.sql`; change both together. New tables are unreadable by the app until a migration grants them.
+- Database values reach a prompt only through `prompting/sanitize.py`; untrusted text reaches the page only through `ui/safe_text.md_escape`.
 - Secrets live in `.env` (git-ignored). Never commit them.
 - Every metric published in docs must come from a re-runnable script in this repo.

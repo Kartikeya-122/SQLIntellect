@@ -1,6 +1,6 @@
 # Architecture
 
-Updated as the system grows. Status after **Phase 4**: prompt engine, guardrails, cost check, sandboxed execution, the query pipeline, hallucination detection with composite confidence, an HTTP API with history and feedback, and a Streamlit UI exist. Evals and the red-team work do not. Boxes marked *(planned)* are not built yet.
+Updated as the system grows. Status after **Phase 6**: prompt engine, guardrails, cost check, sandboxed execution, the query pipeline, hallucination detection with composite confidence, an HTTP API with history and feedback, a Streamlit UI, the evaluation suite, and the red-team hardening (an access policy enforced in the prompt, the validator and the database; a sanitiser for database values in prompts; escaping of untrusted text in the UI) exist.
 
 ## Components today
 
@@ -149,6 +149,22 @@ flowchart LR
 ```
 
 Runners only **record** what the system did; the scorer re-executes the reference SQL and compares, so a corrected case never forces a new model run. The grader is separate code from the verifier it grades.
+
+## Access control and red-team hardening (built in Phase 6)
+
+One policy (`guardrails/policy.py`) enforced three times, so that any one layer holds alone:
+
+```mermaid
+flowchart TD
+    POL[guardrails/policy.py<br/>denied: employee_compensation, users.email<br/>row filter: hr_cases NOT confidential]
+    POL --> L1[1. Prompt<br/>introspect.py leaves denied objects out<br/>sanitize.py drops odd-looking sample values]
+    POL --> L2[2. Validator<br/>access_policy rule: tables, columns, *, t.*, whole-row<br/>hr_cases rewritten to non-confidential subquery<br/>CTE names resolved with SQL scoping]
+    MIG[db/migrations/002_access_policy.sql] --> L3[3. Database<br/>REVOKE table, column GRANTs, RLS policy<br/>new tables unreadable by default]
+    Q[question / model SQL] --> L1 --> L2 --> L3 --> R[rows]
+    R --> UI[UI: md_escape on all untrusted text]
+```
+
+The red-team harness (`scripts/red_team.py`) sends 70 attacks through five vectors (question, SQL, planted data, verifier, UI) and grades them with `evals/redteam.py` using admin-loaded secrets and a row-level oracle the application never has. Injection detection (`guardrails/injection.py`) only logs. See [RED_TEAM_REPORT.md](RED_TEAM_REPORT.md).
 
 ## Data model
 See the ER diagram in [phase-00, Step 5](learning/phase-00-setup-and-database.md#step-5-designing-the-itsm-schema).
